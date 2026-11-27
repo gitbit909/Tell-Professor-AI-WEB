@@ -16,7 +16,7 @@
 <script>
 // ضع إعدادات Firebase Web App في ملف firebase-config.js (مرفق قالب جاهز).
 let firebaseReady=false,auth=null,user=null,currentMode='Chat',busy=false,selectedImage=null,quotaLeft=3;
-const API_URL = 'https://script.google.com/macros/s/AKfycbwuDCbmbU39gnFZ2iP_bCY-Tg96DqN9Ql4srfEcQmwUrp_Ex5tbvvORMVuYfYavH0Hz2g/exec';
+const API_URL = '/api';
 const modes={Chat:'أجب بوضوح وباللغة التي يستخدمها المستخدم.',Writer:'ساعد في كتابة النص المطلوب بشكل منظم.',Translate:'ترجم النص بدقة.',Study:'تصرف كمدرس مساعد واشرح ببساطة.',Summary:'لخص النص في نقاط واضحة.',Code:'ساعد في البرمجة واشرح الحل.',Vision:'حلل الصورة المرفقة وأجب عن سؤال المستخدم.'};
 const $=id=>document.getElementById(id);function note(t){$('notice').textContent=t;$('notice').classList.remove('hidden')}function add(role,t){let d=document.createElement('div');d.className='msg '+(role==='user'?'user':'ai');d.textContent=t;$('messages').append(d);d.scrollIntoView({behavior:'smooth',block:'end'});return d}
 function configMissing(){return !window.TP_FIREBASE_CONFIG||!window.TP_FIREBASE_CONFIG.apiKey||window.TP_FIREBASE_CONFIG.apiKey==='YOUR_FIREBASE_API_KEY'}
