@@ -1,3 +1,4 @@
+
 const GAS_URL = "https://script.google.com/macros/s/AKfycbwuDCbmbU39gnFZ2iP_bCY-Tg96DqN9Ql4srfEcQmwUrp_Ex5tbvvORMVuYfYavH0Hz2g/exec";
 
 export default {
@@ -20,24 +21,36 @@ export default {
           headers: {
             "Content-Type": "text/plain;charset=utf-8"
           },
-          body: body,
+          body,
           redirect: "follow"
         });
 
         const result = await response.text();
 
-        return new Response(result, {
-          status: response.status,
-          headers: {
-            "Content-Type": "application/json;charset=utf-8",
-            "Cache-Control": "no-store"
-          }
-        });
+        try {
+          const data = JSON.parse(result);
+
+          return Response.json(data, {
+            status: response.ok ? 200 : response.status,
+            headers: {
+              "Cache-Control": "no-store"
+            }
+          });
+
+        } catch {
+          return Response.json({
+            success: false,
+            error: "Google Apps Script رجّع HTML بدل JSON.",
+            upstreamStatus: response.status,
+            upstreamUrl: response.url,
+            contentType: response.headers.get("content-type") || "unknown"
+          }, { status: 502 });
+        }
 
       } catch (error) {
         return Response.json({
           success: false,
-          message: "تعذر الاتصال بسيرفر Google"
+          error: "تعذر الاتصال بسيرفر Google: " + String(error.message || error)
         }, { status: 502 });
       }
     }
