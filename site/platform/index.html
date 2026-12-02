@@ -8,7 +8,7 @@
 </head><body><div class="wrap">
 <header class="top"><div class="brand"><div class="logo">TP</div><div><b>TP Professor</b><small>AI MULTI-TOOL PLATFORM</small></div></div><div class="row"><span id="userEmail" class="muted"></span><button id="logout" class="btn ghost hidden">تسجيل الخروج</button></div></header>
 <section id="authView" class="panel auth"><h1>أهلاً بك في TP Professor</h1><p class="muted" style="text-align:center">سجّل الدخول لاستخدام أدوات المنصة وحفظ رصيد تحليل الصور.</p><label class="muted">البريد الإلكتروني</label><input id="email" class="field" type="email" autocomplete="email" placeholder="name@example.com"><label class="muted">كلمة المرور</label><input id="password" class="field" type="password" autocomplete="current-password" placeholder="كلمة المرور"><div class="row"><button id="signup" class="btn primary">إنشاء حساب</button><button id="login" class="btn">تسجيل الدخول</button></div><div style="text-align:center;margin:15px 0" class="muted">أو</div><button id="google" class="btn ghost" style="width:100%">الدخول باستخدام Google</button><p id="authMsg" class="muted"></p></section>
-<section id="appView" class="main hidden"><aside class="panel side"><div class="muted">الأدوات</div><button class="tool active" data-mode="Chat">✦ المحادثة</button><button class="tool" data-mode="Writer">✎ الكاتب</button><button class="tool" data-mode="Translate">⇄ الترجمة</button><button class="tool" data-mode="Study">▤ المذاكرة</button><button class="tool" data-mode="Summary">☷ التلخيص</button><button class="tool" data-mode="Code">⌘ البرمجة</button><button class="tool" data-mode="Vision">▧ تحليل الصور</button><div class="panel"><div class="muted">حسابك</div><div id="planText">الخطة المجانية</div><div id="quota" class="quota">3 تحليلات صور مجانية</div><button id="openSub" class="btn primary" style="width:100%;margin-top:10px">Professor Plus</button><button id="adminToggle" class="btn ghost hidden" style="width:100%;margin-top:8px">إدارة طلبات Plus</button><div id="adminPanel" class="hidden" style="margin-top:10px"><div class="muted">طلبات الدفع المعلقة</div><div id="adminRequests" class="muted"></div></div></div></aside>
+<section id="appView" class="main hidden"><aside class="panel side"><div class="muted">الأدوات</div><button class="tool active" data-mode="Chat">✦ المحادثة</button><button class="tool" data-mode="Writer">✎ الكاتب</button><button class="tool" data-mode="Translate">⇄ الترجمة</button><button class="tool" data-mode="Study">▤ المذاكرة</button><button class="tool" data-mode="Summary">☷ التلخيص</button><button class="tool" data-mode="Code">⌘ البرمجة</button><button class="tool" data-mode="Vision">▧ تحليل الصور</button><div class="panel"><div class="muted">حسابك</div><div id="planText">الخطة المجانية</div><div id="quota" class="quota">3 تحليلات صور مجانية</div><button id="openSub" class="btn primary" style="width:100%;margin-top:10px">Professor Plus</button><button id="adminToggle" class="btn ghost hidden" style="width:100%;margin-top:8px">إدارة طلبات Plus</button><div id="adminPanel" class="hidden" style="margin-top:10px"><div class="muted">المشتركون في Professor Plus</div><div id="adminPlusUsers" class="muted"></div><div class="muted" style="margin-top:14px">طلبات الدفع المعلقة</div><div id="adminRequests" class="muted"></div></div></div></aside>
 <main class="panel content"><div id="welcome" class="welcome"><div class="muted">WELCOME TO YOUR AI WORKSPACE</div><h1>فكّر أوسع. <span>أنجز أسرع.</span></h1><p class="muted">مساعدك الذكي للدراسة والكتابة والترجمة والبرمجة وتحليل الصور.</p></div><div id="notice" class="notice hidden"></div><div id="messages" class="messages"></div><div id="visionBox" class="imagebox hidden"><b>تحليل صورة</b><p class="muted">اختر صورة ثم اكتب ما تريد معرفته عنها. لديك 3 تحليلات مجانية لكل حساب.</p><input id="imageFile" type="file" accept="image/*"><img id="preview" class="preview hidden"><textarea id="imagePrompt" class="field" placeholder="مثلاً: اشرح ما في الصورة" rows="2"></textarea><button id="analyze" class="btn primary">تحليل الصورة</button></div><div id="chatBox" class="composer"><textarea id="prompt" placeholder="اكتب سؤالك هنا..."></textarea><div class="row" style="justify-content:space-between;margin-top:9px"><span class="muted">Enter للإرسال · Shift+Enter لسطر جديد</span><button id="send" class="btn primary">إرسال ↑</button></div></div></main></section>
 <div class="footer">Powered by Professor المعتصم بالله المسلمي</div></div>
 <div id="subModal" class="modal hidden"><div class="panel"><div class="row" style="justify-content:space-between"><h2>Professor Plus</h2><button id="closeSub" class="btn ghost">إغلاق</button></div><div class="price">49 جنيهًا / 30 يومًا</div><p class="muted">حوّل المبلغ عبر فودافون كاش إلى الرقم التالي، ثم أدخل مرجع التحويل لإرسال طلب مراجعة. لن يتم تفعيل الاشتراك إلا بعد مراجعة الدفع يدويًا.</p><div class="panel"><b>01064240963</b><button id="copyPhone" class="btn ghost">نسخ الرقم</button></div><label class="muted">مرجع التحويل</label><input id="paymentRef" class="field" placeholder="أدخل مرجع العملية"><button id="submitPayment" class="btn primary" style="width:100%">إرسال طلب الاشتراك</button><p id="paymentMsg" class="muted"></p></div></div>
@@ -24,7 +24,80 @@ async function initFirebase(){if(configMissing()){$('authMsg').textContent='أض
 async function authAction(kind){if(!firebaseReady)return $('authMsg').textContent='إعداد Firebase غير مكتمل.';let email=$('email').value.trim(),pass=$('password').value;if(kind==='google'){try{let p=new firebase.auth.GoogleAuthProvider();await auth.signInWithPopup(p)}catch(e){$('authMsg').textContent=e.message}return}if(!email||!pass)return $('authMsg').textContent='اكتب البريد وكلمة المرور.';try{if(kind==='signup')await auth.createUserWithEmailAndPassword(email,pass);else await auth.signInWithEmailAndPassword(email,pass)}catch(e){$('authMsg').textContent=e.message}}
 async function api(action,payload={}){if(!user)throw Error('سجّل الدخول أولاً');if(API_URL !== '/api') throw Error('عنوان الاتصال غير صحيح.');let token=await user.getIdToken(true);let r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token,...payload})});let d=await r.json();if(!r.ok||d.error)throw Error(d.error||'تعذر الاتصال بالخادم');return d}
 async function refreshInfo(){try{let d=await api('subscriptionInfo');quotaLeft=d.freeImagesLeft??3;$('quota').textContent=d.isPlus?'اشتراك Plus فعّال حتى '+(d.expiresAt||''):`متبقي ${quotaLeft} من 3 تحليلات صور مجانية`;$('planText').textContent=d.isPlus?'Professor Plus':'الخطة المجانية';try{let a=await api('adminListRequests');$('adminToggle').classList.remove('hidden');window.pendingAdmin=a.requests||[]}catch(_){$('adminToggle').classList.add('hidden')}}catch(e){$('quota').textContent='تعذر تحميل رصيد الصور';console.warn(e)}}
-$('adminToggle').onclick=async()=>{let box=$('adminPanel');box.classList.toggle('hidden');if(box.classList.contains('hidden'))return;try{let d=await api('adminListRequests');let host=$('adminRequests');host.innerHTML='';(d.requests||[]).forEach(q=>{let row=document.createElement('div');row.style.cssText='border-top:1px solid #343b5e;padding:9px 0';let info=document.createElement('div');info.textContent=q.email+' | '+q.reference+' | '+q.amount+' جنيه';let b=document.createElement('button');b.className='btn primary';b.textContent='تأكيد الدفع وتفعيل 30 يومًا';b.onclick=async()=>{if(!confirm('هل تحققت بنفسك من وصول مبلغ 49 جنيهًا؟'))return;try{await api('adminApproveRequest',{requestId:q.id});row.remove();await refreshInfo()}catch(e){alert(e.message)}};row.append(info,b);host.append(row)});if(!d.requests||!d.requests.length)host.textContent='لا توجد طلبات معلقة.'}catch(e){$('adminRequests').textContent=e.message}};
+$('adminToggle').onclick=async()=>{
+  let box=$('adminPanel');
+  box.classList.toggle('hidden');
+  if(box.classList.contains('hidden'))return;
+
+  const requestsHost=$('adminRequests');
+  const usersHost=$('adminPlusUsers');
+  requestsHost.textContent='جارٍ تحميل الطلبات...';
+  usersHost.textContent='جارٍ تحميل المشتركين...';
+
+  try{
+    const [requestsData, usersData]=await Promise.all([
+      api('adminListRequests'),
+      api('adminListPlusUsers')
+    ]);
+
+    requestsHost.innerHTML='';
+    (requestsData.requests||[]).forEach(q=>{
+      let row=document.createElement('div');
+      row.style.cssText='border-top:1px solid #343b5e;padding:9px 0';
+      let info=document.createElement('div');
+      info.textContent=q.email+' | '+q.reference+' | '+q.amount+' جنيه';
+      let b=document.createElement('button');
+      b.className='btn primary';
+      b.textContent='تأكيد الدفع وتفعيل 30 يومًا';
+      b.onclick=async()=>{
+        if(!confirm('هل تحققت بنفسك من وصول مبلغ 49 جنيهًا؟'))return;
+        try{
+          await api('adminApproveRequest',{requestId:q.id});
+          row.remove();
+          await refreshInfo();
+        }catch(e){alert(e.message)}
+      };
+      row.append(info,b);
+      requestsHost.append(row);
+    });
+    if(!requestsData.requests||!requestsData.requests.length)
+      requestsHost.textContent='لا توجد طلبات معلقة.';
+
+    usersHost.innerHTML='';
+    (usersData.users||[]).forEach(member=>{
+      let row=document.createElement('div');
+      row.style.cssText='border-top:1px solid #343b5e;padding:9px 0';
+      let info=document.createElement('div');
+      info.textContent=member.email+' | ينتهي: '+member.expiresAt;
+      let cancel=document.createElement('button');
+      cancel.className='btn ghost';
+      cancel.style.marginTop='7px';
+      cancel.textContent='إلغاء Plus';
+      cancel.onclick=async()=>{
+        if(!confirm('هل تريد إلغاء Professor Plus لهذا المستخدم فورًا؟ سيعود إلى الخطة المجانية.'))return;
+        cancel.disabled=true;
+        try{
+          const result=await api('adminCancelPlus',{uid:member.uid});
+          alert(result.message||'تم إلغاء الاشتراك.');
+          row.remove();
+          if(!usersHost.children.length)
+            usersHost.textContent='لا يوجد مشتركون نشطون حاليًا.';
+          await refreshInfo();
+        }catch(e){
+          alert(e.message);
+          cancel.disabled=false;
+        }
+      };
+      row.append(info,cancel);
+      usersHost.append(row);
+    });
+    if(!usersData.users||!usersData.users.length)
+      usersHost.textContent='لا يوجد مشتركون نشطون حاليًا.';
+  }catch(e){
+    requestsHost.textContent=e.message;
+    usersHost.textContent=e.message;
+  }
+};
 async function sendChat(){let t=$('prompt').value.trim();if(!t||busy)return;busy=true;$('prompt').value='';add('user',t);let out=add('ai','جارٍ التفكير...');try{let d=await api('chat',{message:'أنت TP Professor. '+modes[currentMode]+'\n'+t,mode:currentMode});out.textContent=d.reply||'لا يوجد رد.'}catch(e){out.textContent='تعذر إكمال الطلب: '+e.message}finally{busy=false}}
 $('send').onclick=sendChat;$('prompt').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat()}};document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{currentMode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));let vision=currentMode==='Vision';$('visionBox').classList.toggle('hidden',!vision);$('chatBox').classList.toggle('hidden',vision);$('welcome').classList.toggle('hidden',vision);$('prompt').placeholder='اكتب سؤالك في '+b.textContent.trim()});
 $('imageFile').onchange=e=>{let f=e.target.files[0];if(!f)return;if(!f.type.startsWith('image/'))return note('اختر ملف صورة صالحًا.');if(f.size>5*1024*1024)return note('حجم الصورة يجب ألا يتجاوز 5 ميجابايت.');selectedImage=f;$('preview').src=URL.createObjectURL(f);$('preview').classList.remove('hidden')};
