@@ -1,3 +1,4 @@
+
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tell-professor-ai-web",
@@ -6,7 +7,13 @@
   "assets": {
     "directory": "./",
     "binding": "ASSETS",
-    "run_worker_first": ["/api", "/api/*"],
+    "run_worker_first": [
+      "/privacy",
+      "/privacy/",
+      "/privacy.html",
+      "/api",
+      "/api/*"
+    ],
     "not_found_handling": "single-page-application"
   }
 }
