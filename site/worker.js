@@ -144,8 +144,6 @@ section {
     });
   }
 };
-
-
-    return env.ASSETS.fetch(request);
+eturn env.ASSETS.fetch(request);
   }
 };
