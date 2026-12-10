@@ -132,7 +132,7 @@ section {
       }
     }
 
-    // Website Assets
+        // Website Assets
     if (env && env.ASSETS) {
       return env.ASSETS.fetch(request);
     }
@@ -142,8 +142,5 @@ section {
         "Content-Type": "text/plain; charset=UTF-8"
       }
     });
-  }
-};
-eturn env.ASSETS.fetch(request);
   }
 };
