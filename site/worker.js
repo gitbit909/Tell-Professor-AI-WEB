@@ -1,5 +1,6 @@
 
-const GAS_URL = "https://script.google.com/macros/s/AKfycbwuDCbmbU39gnFZ2iP_bCY-Tg96DqN9Ql4srfEcQmwUrp_Ex5tbvvORMVuYfYavH0Hz2g/exec";
+const GAS_URL =
+  "https://script.google.com/macros/s/AKfycbwuDCbmbU39gnFZ2iP_bCY-Tg96DqN9Ql4srfEcQmwUrp_Ex5tbvvORMVuYfYavH0Hz2g/exec";
 
 const MAX_BODY_SIZE = 8 * 1024 * 1024;
 
@@ -9,10 +10,11 @@ const SECURITY_HEADERS = {
 };
 
 function jsonResponse(data, status = 200) {
-  return Response.json(data, {
+  return new Response(JSON.stringify(data), {
     status,
     headers: {
       ...SECURITY_HEADERS,
+      "Content-Type": "application/json; charset=UTF-8",
       "Cache-Control": "no-store"
     }
   });
@@ -77,7 +79,6 @@ section {
 <h2>6. Privacy Questions</h2>
 <p>For privacy questions, please use the app's available support channel.</p>
 </section>
-
 </body>
 </html>`;
 
@@ -113,7 +114,9 @@ async function handleApi(request) {
 
     const body = await request.text();
 
-    if (new TextEncoder().encode(body).length > MAX_BODY_SIZE) {
+    const bodySize = new TextEncoder().encode(body).byteLength;
+
+    if (bodySize > MAX_BODY_SIZE) {
       return jsonResponse({
         success: false,
         error: "حجم الطلب أكبر من الحد المسموح."
@@ -145,7 +148,10 @@ async function handleApi(request) {
       }, 502);
     }
 
-    return jsonResponse(data, upstream.ok ? 200 : upstream.status);
+    return jsonResponse(
+      data,
+      upstream.ok ? 200 : upstream.status
+    );
 
   } catch (error) {
     return jsonResponse({
