@@ -49,32 +49,26 @@ section {
 <body>
 <h1>Tell Professor AI - Privacy Policy</h1>
 <p>Last updated: December 10, 2026</p>
-
 <section>
 <h2>1. Information We Process</h2>
 <p>The app may process your email address and authentication information through Firebase Authentication.</p>
 </section>
-
 <section>
 <h2>2. AI Features</h2>
 <p>Messages and images submitted through AI features may be sent to Google Gemini to generate answers or analyze images.</p>
 </section>
-
 <section>
 <h2>3. Third-Party Services</h2>
 <p>Tell Professor AI uses Firebase and Google Gemini. These services may process information according to their own privacy policies and terms.</p>
 </section>
-
 <section>
 <h2>4. Data Storage and Retention</h2>
 <p>How information is stored and how long it is retained may depend on the configuration and policies of the third-party services. We cannot currently guarantee that submitted messages or images are never stored.</p>
 </section>
-
 <section>
 <h2>5. Sensitive Information</h2>
 <p>Please do not submit passwords, financial information, or other sensitive personal information through the app.</p>
 </section>
-
 <section>
 <h2>6. Privacy Questions</h2>
 <p>For privacy questions, please use the app's available support channel.</p>
@@ -113,7 +107,6 @@ async function handleApi(request) {
     }
 
     const body = await request.text();
-
     const bodySize = new TextEncoder().encode(body).byteLength;
 
     if (bodySize > MAX_BODY_SIZE) {
@@ -133,7 +126,6 @@ async function handleApi(request) {
     });
 
     const result = await upstream.text();
-
     let data;
 
     try {
@@ -156,8 +148,7 @@ async function handleApi(request) {
   } catch (error) {
     return jsonResponse({
       success: false,
-      error:
-        "Google connection failed: " +
+      error: "Google connection failed: " +
         String(error.message || error)
     }, 502);
   }
@@ -178,24 +169,43 @@ export default {
     }
 
     // AI API
-    if (path === "/api" || path === "/api/") {
+    if (path === "/api" || path.startsWith("/api/")) {
       return handleApi(request);
     }
 
-    // Website Assets
-    if (env && env.ASSETS) {
-      return env.ASSETS.fetch(request);
+    // Website assets must be available
+    if (!env || !env.ASSETS) {
+      return new Response("Website assets binding is missing.", {
+        status: 500,
+        headers: SECURITY_HEADERS
+      });
     }
 
-    return new Response(
-      "Tell Professor AI server is running.",
-      {
-        status: 200,
-        headers: {
-          ...SECURITY_HEADERS,
-          "Content-Type": "text/plain; charset=UTF-8"
-        }
-      }
-    );
+    // Explicitly serve the homepage
+    if (path === "/" || path === "/index.html") {
+      const homeUrl = new URL("/index.html", url);
+
+      return env.ASSETS.fetch(
+        new Request(homeUrl.toString(), request)
+      );
+    }
+
+    // Serve requested files first
+    const assetResponse = await env.ASSETS.fetch(request);
+
+    if (assetResponse.status !== 404) {
+      return assetResponse;
+    }
+
+    // SPA fallback for application routes
+    if (request.method === "GET" || request.method === "HEAD") {
+      const homeUrl = new URL("/index.html", url);
+
+      return env.ASSETS.fetch(
+        new Request(homeUrl.toString(), request)
+      );
+    }
+
+    return assetResponse;
   }
 };
