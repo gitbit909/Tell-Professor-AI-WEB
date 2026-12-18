@@ -182,10 +182,7 @@ async function initFirebase(){
         await refreshInfo();
         await loadConversations();
       }else{
-        $('authView').classList.remove('hidden');
-        $('appView').classList.add('hidden');
-        $('logout').classList.add('hidden');
-        $('userEmail').textContent='';
+        window.location.replace('/login/');
       }
     });
   }catch(e){
