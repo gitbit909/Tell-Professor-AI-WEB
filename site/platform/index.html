@@ -8,19 +8,89 @@
 <meta name="description" content="TP Professor AI منصة ذكاء اصطناعي متعددة الأدوات للمحادثة والكتابة والترجمة والمذاكرة والتلخيص والبرمجة وتحليل الصور.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://tell-professor-ai-web.almoatasemballhalmslmy.workers.dev/">
+
 <style>
-:root{--bg:#080a16;--panel:#11152a;--panel2:#171c35;--line:#2b3152;--txt:#f5f6ff;--muted:#a4abc7;--purple:#8b5cf6;--cyan:#5eead4;--gold:#f6c66b}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#25194d 0,transparent 40%),var(--bg);color:var(--txt);font-family:system-ui,Segoe UI,Tahoma,Arial,sans-serif;min-height:100vh}button,input,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}.wrap{max-width:1200px;margin:auto;padding:22px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:12px 0 20px}.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(140deg,#b69cff,#6239c9);display:grid;place-items:center;font-size:23px;font-weight:900}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.5px}.brand b{font-size:19px}.btn{border:1px solid #57428c;background:#261b45;color:white;padding:10px 15px;border-radius:11px}.btn.primary{background:linear-gradient(130deg,#986bff,#6540ca);border:0}.btn.ghost{background:#151a30;border-color:var(--line)}.btn:disabled{opacity:.5;cursor:not-allowed}.panel{background:#11152a;border:1px solid var(--line);border-radius:18px;padding:18px}.auth{max-width:490px;margin:45px auto}.auth h1{text-align:center}.muted{color:var(--muted);font-size:13px;line-height:1.8}.field{width:100%;background:#0b1022;color:white;border:1px solid var(--line);padding:13px;border-radius:11px;margin:7px 0 13px;outline:none}.field:focus{border-color:var(--purple)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.main{display:grid;grid-template-columns:245px 1fr;gap:18px;margin-top:20px}.side{display:flex;flex-direction:column;gap:9px}.tool{width:100%;text-align:right;background:transparent;border:1px solid transparent;color:#d5d8ea;padding:12px;border-radius:10px}.tool.active,.tool:hover{background:#241d40;border-color:#4b3977}.content{min-height:550px;display:flex;flex-direction:column;gap:14px}.welcome{text-align:center;padding:24px}.welcome h1{font-size:clamp(27px,5vw,42px)}.welcome span{color:#b9a2ff}.messages{display:flex;flex-direction:column;gap:12px}.msg{padding:13px 15px;border-radius:14px;line-height:1.8;white-space:pre-wrap;max-width:90%;overflow-wrap:anywhere}.user{align-self:flex-start;background:#302253}.ai{align-self:flex-end;background:#1a2039;border:1px solid var(--line)}.composer{margin-top:auto}.composer textarea{width:100%;min-height:90px;resize:vertical;background:#0b1022;border:1px solid var(--line);color:white;border-radius:12px;padding:13px}.notice{padding:12px;border:1px solid #715b32;background:#2a2216;border-radius:11px;color:#f4d9a4;font-size:13px;line-height:1.8}.quota{font-size:12px;color:var(--cyan)}.imagebox{border:1px dashed #66529c;padding:15px;border-radius:13px}.imagebox input{max-width:100%}.preview{max-width:180px;max-height:150px;border-radius:10px;margin-top:10px}.modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:15px;z-index:5}.modal .panel{width:min(500px,100%)}.price{font-size:28px;color:var(--gold);font-weight:800}.historyItem{display:flex;gap:5px;align-items:center}.historyItem button:first-child{flex:1;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.historyItem .mini{padding:5px 8px;font-size:11px}.footer{text-align:center;color:#737c9d;font-size:11px;margin:25px 0}@media(max-width:760px){.main{grid-template-columns:1fr}.side{display:grid;grid-template-columns:repeat(3,1fr)}.tool{text-align:center;padding:9px 5px;font-size:12px}.top{align-items:flex-start}.msg{max-width:97%}.wrap{padding:13px}}
+:root{--bg:#080a16;--panel:#11152a;--panel2:#171c35;--line:#2b3152;--txt:#f5f6ff;--muted:#a4abc7;--purple:#8b5cf6;--cyan:#5eead4;--gold:#f6c66b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 80% 0%,#25194d 0,transparent 40%),var(--bg);color:var(--txt);font-family:system-ui,Segoe UI,Tahoma,Arial,sans-serif;min-height:100vh}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.wrap{max-width:1200px;margin:auto;padding:22px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:12px 0 20px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(140deg,#b69cff,#6239c9);display:grid;place-items:center;font-size:23px;font-weight:900}
+.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.5px}
+.brand b{font-size:19px}
+.btn{border:1px solid #57428c;background:#261b45;color:white;padding:10px 15px;border-radius:11px}
+.btn.primary{background:linear-gradient(130deg,#986bff,#6540ca);border:0}
+.btn.ghost{background:#151a30;border-color:var(--line)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.panel{background:#11152a;border:1px solid var(--line);border-radius:18px;padding:18px}
+.muted{color:var(--muted);font-size:13px;line-height:1.8}
+.field{width:100%;background:#0b1022;color:white;border:1px solid var(--line);padding:13px;border-radius:11px;margin:7px 0 13px;outline:none}
+.field:focus{border-color:var(--purple)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.main{display:grid;grid-template-columns:245px 1fr;gap:18px;margin-top:20px}
+.side{display:flex;flex-direction:column;gap:9px}
+.tool{width:100%;text-align:right;background:transparent;border:1px solid transparent;color:#d5d8ea;padding:12px;border-radius:10px}
+.tool.active,.tool:hover{background:#241d40;border-color:#4b3977}
+.content{min-height:550px;display:flex;flex-direction:column;gap:14px}
+.welcome{text-align:center;padding:24px}
+.welcome h1{font-size:clamp(27px,5vw,42px)}
+.welcome span{color:#b9a2ff}
+.messages{display:flex;flex-direction:column;gap:12px}
+.msg{padding:13px 15px;border-radius:14px;line-height:1.8;white-space:pre-wrap;max-width:90%;overflow-wrap:anywhere}
+.user{align-self:flex-start;background:#302253}
+.ai{align-self:flex-end;background:#1a2039;border:1px solid var(--line)}
+.composer{margin-top:auto}
+.composer textarea{width:100%;min-height:90px;resize:vertical;background:#0b1022;border:1px solid var(--line);color:white;border-radius:12px;padding:13px}
+.notice{padding:12px;border:1px solid #715b32;background:#2a2216;border-radius:11px;color:#f4d9a4;font-size:13px;line-height:1.8}
+.quota{font-size:12px;color:var(--cyan)}
+.imagebox{border:1px dashed #66529c;padding:15px;border-radius:13px}
+.imagebox input{max-width:100%}
+.preview{max-width:180px;max-height:150px;border-radius:10px;margin-top:10px}
+.modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:15px;z-index:5}
+.modal .panel{width:min(500px,100%)}
+.price{font-size:28px;color:var(--gold);font-weight:800}
+.historyItem{display:flex;gap:5px;align-items:center}
+.historyItem button:first-child{flex:1;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.historyItem .mini{padding:5px 8px;font-size:11px}
+.footer{text-align:center;color:#737c9d;font-size:11px;margin:25px 0}
+@media(max-width:760px){
+  .main{grid-template-columns:1fr}
+  .side{display:grid;grid-template-columns:repeat(3,1fr)}
+  .tool{text-align:center;padding:9px 5px;font-size:12px}
+  .top{align-items:flex-start}
+  .msg{max-width:97%}
+  .wrap{padding:13px}
+}
 </style>
 </head>
+
 <body>
 <div class="wrap">
+
 <header class="top">
-  <div class="brand"><div class="logo">TP</div><div><b>TP Professor</b><small>AI MULTI-TOOL PLATFORM</small></div></div>
-  <div class="row"><span id="userEmail" class="muted"></span><button id="logout" class="btn ghost hidden">تسجيل الخروج</button></div>
+  <div class="brand">
+    <div class="logo">TP</div>
+    <div>
+      <b>TP Professor</b>
+      <small>AI MULTI-TOOL PLATFORM</small>
+    </div>
+  </div>
+  <div class="row">
+    <span id="userEmail" class="muted"></span>
+  </div>
 </header>
+
+<!-- المنصة لا تعرض تسجيل الدخول؛ الدخول يتم من صفحة /login/ -->
 <section id="appView" class="main hidden">
+
 <aside class="panel side">
+
   <div class="muted">الأدوات</div>
+
   <button class="tool active" data-mode="Chat">✦ المحادثة</button>
   <button class="tool" data-mode="Writer">✎ الكاتب</button>
   <button class="tool" data-mode="Translate">⇄ الترجمة</button>
@@ -30,42 +100,51 @@
   <button class="tool" data-mode="Vision">▧ تحليل الصور</button>
 
   <div class="panel">
+
     <div class="muted">حسابك</div>
     <div id="planText">الخطة المجانية</div>
     <div id="quota" class="quota">3 تحليلات صور مجانية</div>
+
     <div style="border-top:1px solid var(--line);margin-top:12px;padding-top:12px">
       <b>ربط Facebook بحسابك الحالي</b>
       <p class="muted">اربط Facebook وأنت داخل حسابك الحالي حتى تستخدم الطريقتين على نفس الحساب.</p>
       <button id="linkFacebook" class="btn ghost" style="width:100%">ربط حساب Facebook</button>
       <p id="facebookMsg" class="muted"></p>
     </div>
+
     <button id="openSub" class="btn primary" style="width:100%;margin-top:10px">Professor Plus</button>
     <button id="adminToggle" class="btn ghost hidden" style="width:100%;margin-top:8px">إدارة طلبات Plus</button>
 
     <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
       <div class="row" style="justify-content:space-between">
-        <b>محادثاتي</b><button id="newChat" class="btn ghost" type="button">＋ جديدة</button>
+        <b>محادثاتي</b>
+        <button id="newChat" class="btn ghost" type="button">＋ جديدة</button>
       </div>
-      <div id="conversationList" class="muted" style="margin-top:8px;display:flex;flex-direction:column;gap:7px">سجّل الدخول لعرض محادثاتك.</div>
+      <div id="conversationList" class="muted" style="margin-top:8px;display:flex;flex-direction:column;gap:7px">جارٍ تحميل المحادثات...</div>
     </div>
 
     <div id="adminPanel" class="hidden" style="margin-top:10px">
       <div class="muted">كل المستخدمين المسجلين</div>
       <div id="adminRegisteredUsers" class="muted"></div>
+
       <div class="muted" style="margin-top:14px">المشتركون في Professor Plus</div>
       <div id="adminPlusUsers" class="muted"></div>
+
       <div class="muted" style="margin-top:14px">طلبات الدفع المعلقة</div>
       <div id="adminRequests" class="muted"></div>
     </div>
+
   </div>
 </aside>
 
 <main class="panel content">
+
   <div id="welcome" class="welcome">
     <div class="muted">WELCOME TO YOUR AI WORKSPACE</div>
     <h1>فكّر أوسع. <span>أنجز أسرع.</span></h1>
     <p class="muted">مساعدك الذكي للدراسة والكتابة والترجمة والبرمجة وتحليل الصور.</p>
   </div>
+
   <div id="notice" class="notice hidden"></div>
   <div id="messages" class="messages"></div>
 
@@ -80,6 +159,7 @@
 
   <div id="chatBox" class="composer">
     <textarea id="prompt" placeholder="اكتب سؤالك هنا..."></textarea>
+
     <div class="row" style="justify-content:space-between;margin-top:9px;gap:8px">
       <span class="muted">Enter للإرسال · Shift+Enter لسطر جديد</span>
       <div class="row">
@@ -87,11 +167,13 @@
         <button id="send" class="btn primary">إرسال ↑</button>
       </div>
     </div>
+
     <div class="row" style="justify-content:flex-start;margin-top:7px">
       <button id="readLast" class="btn ghost" type="button">🔊 قراءة آخر رد</button>
       <span id="voiceStatus" class="muted"></span>
     </div>
   </div>
+
 </main>
 </section>
 
@@ -100,12 +182,23 @@
 
 <div id="subModal" class="modal hidden">
   <div class="panel">
-    <div class="row" style="justify-content:space-between"><h2>Professor Plus</h2><button id="closeSub" class="btn ghost">إغلاق</button></div>
+    <div class="row" style="justify-content:space-between">
+      <h2>Professor Plus</h2>
+      <button id="closeSub" class="btn ghost">إغلاق</button>
+    </div>
+
     <div class="price">49 جنيهًا / 30 يومًا</div>
+
     <p class="muted">حوّل المبلغ عبر فودافون كاش إلى الرقم التالي، ثم أدخل مرجع التحويل لإرسال طلب مراجعة. لن يتم تفعيل الاشتراك إلا بعد مراجعة الدفع يدويًا.</p>
-    <div class="panel"><b>01064240963</b><button id="copyPhone" class="btn ghost">نسخ الرقم</button></div>
+
+    <div class="panel">
+      <b>01064240963</b>
+      <button id="copyPhone" class="btn ghost">نسخ الرقم</button>
+    </div>
+
     <label class="muted">مرجع التحويل</label>
     <input id="paymentRef" class="field" placeholder="أدخل مرجع العملية">
+
     <button id="submitPayment" class="btn primary" style="width:100%">إرسال طلب الاشتراك</button>
     <p id="paymentMsg" class="muted"></p>
   </div>
@@ -113,12 +206,21 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+
 <script>
-// ضع إعدادات Firebase Web App في ملف firebase-config.js.
-let firebaseReady=false,auth=null,user=null,currentMode='Chat',busy=false,selectedImage=null,quotaLeft=3;
-let currentConversationId=null,conversationSaveTimer=null;
+// إعدادات Firebase موجودة في firebase-config.js
+let firebaseReady=false;
+let auth=null;
+let user=null;
+let currentMode='Chat';
+let busy=false;
+let selectedImage=null;
+let quotaLeft=3;
+let currentConversationId=null;
+let conversationSaveTimer=null;
 
 const API_URL='/api';
+
 const modes={
   Chat:'أجب بوضوح وباللغة التي يستخدمها المستخدم.',
   Writer:'ساعد في كتابة النص المطلوب بشكل منظم.',
@@ -130,7 +232,12 @@ const modes={
 };
 
 const $=id=>document.getElementById(id);
-function note(t){$('notice').textContent=t;$('notice').classList.remove('hidden')}
+
+function note(t){
+  $('notice').textContent=t;
+  $('notice').classList.remove('hidden');
+}
+
 function add(role,t){
   let d=document.createElement('div');
   d.className='msg '+(role==='user'?'user':'ai');
@@ -146,56 +253,66 @@ function configMissing(){
     window.TP_FIREBASE_CONFIG.apiKey==='YOUR_FIREBASE_API_KEY';
 }
 
+// تهيئة Firebase والتحقق من جلسة المستخدم
 async function initFirebase(){
+
   if(configMissing()){
-    $('authMsg').textContent='أضف إعدادات Firebase في firebase-config.js ثم أعد النشر.';
+    $('appView').classList.remove('hidden');
+    note('إعدادات Firebase غير مكتملة. راجع ملف firebase-config.js.');
     return;
   }
+
   try{
-    firebase.initializeApp(window.TP_FIREBASE_CONFIG);
+
+    if(!firebase.apps.length){
+      firebase.initializeApp(window.TP_FIREBASE_CONFIG);
+    }
+
     auth=firebase.auth();
     firebaseReady=true;
+
     auth.onAuthStateChanged(async u=>{
+
       user=u;
+
       if(u){
-        $('authView').classList.add('hidden');
+
+        // المستخدم مسجل بالفعل من صفحة /login/
         $('appView').classList.remove('hidden');
-        $('logout').classList.remove('hidden');
-        $('userEmail').textContent=u.email||'Google user';
-        // Save the signed-in Firebase profile in the server-side user database.
-        try{await api('syncUserProfile');}catch(e){console.warn('Profile sync:',e.message)}
+
+        $('userEmail').textContent=u.email||'حسابك';
+
+        try{
+          await api('syncUserProfile');
+        }catch(e){
+          console.warn('Profile sync:',e.message);
+        }
+
         await refreshInfo();
         await loadConversations();
+
       }else{
+
+        // لا توجد جلسة دخول؛ أعد المستخدم إلى صفحة تسجيل الدخول
         window.location.replace('/login/');
+
       }
+
     });
+
   }catch(e){
-    $('authMsg').textContent='تعذر تهيئة Firebase: '+e.message;
+
+    console.error('Firebase initialization:',e);
+
+    $('appView').classList.remove('hidden');
+    note('تعذر تهيئة Firebase: '+e.message);
+
   }
 }
 
-async function authAction(kind){
-  if(!firebaseReady)return $('authMsg').textContent='إعداد Firebase غير مكتمل.';
-  let email=$('email').value.trim(),pass=$('password').value;
-  if(kind==='google'||kind==='facebook'){
-    try{
-      const p = kind==='google'
-        ? new firebase.auth.GoogleAuthProvider()
-        : new firebase.auth.FacebookAuthProvider();
-      p.setCustomParameters({display:'popup'});
-      await auth.signInWithPopup(p);
-    }catch(e){$('authMsg').textContent=authErrorMessage(e)}
-    return;
-  }
-  if(!email||!pass)return $('authMsg').textContent='اكتب البريد وكلمة المرور.';
-  try{
-    if(kind==='signup')await auth.createUserWithEmailAndPassword(email,pass);
-    else await auth.signInWithEmailAndPassword(email,pass);
-  }catch(e){$('authMsg').textContent=authErrorMessage(e)}
-}
-
+// رسائل أخطاء Firebase المستخدمة عند ربط Facebook
 function authErrorMessage(e){
+
   const messages={
     'auth/provider-already-linked':'طريقة الدخول دي مرتبطة بالحساب بالفعل.',
     'auth/account-exists-with-different-credential':'البريد ده مرتبط بطريقة دخول أخرى. ادخل بالطريقة القديمة أولاً ثم اربط Facebook من داخل حسابك.',
@@ -203,75 +320,137 @@ function authErrorMessage(e){
     'auth/operation-not-allowed':'طريقة الدخول دي غير مفعّلة في إعدادات Firebase.',
     'auth/unauthorized-domain':'الدومين الحالي غير مضاف إلى Authorized domains في Firebase.'
   };
+
   return messages[e&&e.code]||((e&&e.message)||'حدث خطأ غير متوقع. حاول مرة أخرى.');
 }
 
+// ربط Facebook بالحساب الحالي
 async function linkFacebookAccount(){
-  if(!auth.currentUser)return $('facebookMsg').textContent='سجّل الدخول إلى حسابك الحالي أولاً.';
+
+  if(!auth||!auth.currentUser){
+    return $('facebookMsg').textContent='سجّل الدخول إلى حسابك الحالي أولاً.';
+  }
+
   try{
+
     const provider=new firebase.auth.FacebookAuthProvider();
     provider.addScope('email');
+
     await auth.currentUser.linkWithPopup(provider);
     await auth.currentUser.reload();
+
     user=auth.currentUser;
+
     $('facebookMsg').textContent='تم ربط Facebook بنفس حسابك الحالي بنجاح.';
     $('userEmail').textContent=user.email||'حسابك';
-    try{await api('syncUserProfile')}catch(e){console.warn('Profile sync:',e.message)}
-  }catch(e){
-    if(e.code==='auth/credential-already-in-use'){
-      $('facebookMsg').textContent='حساب Facebook ده مرتبط بحساب آخر بالفعل. سجّل الدخول للحساب المرتبط أولاً؛ لا يمكن دمج الحسابين تلقائياً.';
-    }else{
-      $('facebookMsg').textContent=authErrorMessage(e);
+
+    try{
+      await api('syncUserProfile');
+    }catch(e){
+      console.warn('Profile sync:',e.message);
     }
+
+  }catch(e){
+
+    if(e.code==='auth/credential-already-in-use'){
+
+      $('facebookMsg').textContent='حساب Facebook ده مرتبط بحساب آخر بالفعل. سجّل الدخول للحساب المرتبط أولاً؛ لا يمكن دمج الحسابين تلقائياً.';
+
+    }else{
+
+      $('facebookMsg').textContent=authErrorMessage(e);
+
+    }
+
   }
 }
 
+// الاتصال بالخادم
 async function api(action,payload={}){
-  if(!user)throw Error('سجّل الدخول أولاً');
+
+  if(!user){
+    throw Error('سجّل الدخول أولاً');
+  }
+
   let token=await user.getIdToken(true);
+
   let r=await fetch(API_URL,{
     method:'POST',
-    headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body:JSON.stringify({action,token,...payload})
+    headers:{
+      'Content-Type':'text/plain;charset=utf-8'
+    },
+    body:JSON.stringify({
+      action,
+      token,
+      ...payload
+    })
   });
+
   let d=await r.json();
-  if(!r.ok||d.error||d.success===false)
+
+  if(!r.ok||d.error||d.success===false){
     throw Error(d.error||d.message||'تعذر الاتصال بالخادم');
+  }
+
   return d;
 }
 
+// تحديث بيانات الاشتراك ورصيد الصور
 async function refreshInfo(){
+
   try{
+
     let d=await api('subscriptionInfo');
+
     quotaLeft=d.freeImagesLeft??3;
+
     $('quota').textContent=d.isPlus
       ?'اشتراك Plus فعّال حتى '+(d.expiresAt||'')
       :`متبقي ${quotaLeft} من 3 تحليلات صور مجانية`;
-    $('planText').textContent=d.isPlus?'Professor Plus':'الخطة المجانية';
+
+    $('planText').textContent=d.isPlus
+      ?'Professor Plus'
+      :'الخطة المجانية';
+
     try{
+
       let a=await api('adminListRequests');
+
       $('adminToggle').classList.remove('hidden');
       window.pendingAdmin=a.requests||[];
-    }catch(_){$('adminToggle').classList.add('hidden')}
+
+    }catch(_){
+
+      $('adminToggle').classList.add('hidden');
+
+    }
+
   }catch(e){
+
     $('quota').textContent='تعذر تحميل رصيد الصور';
     console.warn(e);
+
   }
 }
 
+// لوحة الإدارة
 $('adminToggle').onclick=async()=>{
+
   let box=$('adminPanel');
   box.classList.toggle('hidden');
+
   if(box.classList.contains('hidden'))return;
 
   const requestsHost=$('adminRequests');
   const usersHost=$('adminPlusUsers');
   const registeredHost=$('adminRegisteredUsers');
+
   requestsHost.textContent='جارٍ تحميل الطلبات...';
   usersHost.textContent='جارٍ تحميل المشتركين...';
   registeredHost.textContent='جارٍ تحميل المستخدمين...';
 
   try{
+
     const [requestsData,usersData,registeredData]=await Promise.all([
       api('adminListRequests'),
       api('adminListPlusUsers'),
@@ -279,122 +458,226 @@ $('adminToggle').onclick=async()=>{
     ]);
 
     registeredHost.innerHTML='';
+
     (registeredData.users||[]).forEach(member=>{
+
       let row=document.createElement('div');
       row.style.cssText='border-top:1px solid #343b5e;padding:9px 0';
+
       let info=document.createElement('div');
-      info.textContent='البريد: '+(member.email||'غير مسجل')+
+
+      info.textContent=
+        'البريد: '+(member.email||'غير مسجل')+
         ' | الهاتف: '+(member.phoneNumber||'غير مرتبط')+
         ' | آخر دخول: '+(member.lastLoginAt||'غير متاح');
+
       row.append(info);
       registeredHost.append(row);
+
     });
-    if(!registeredData.users||!registeredData.users.length)
+
+    if(!registeredData.users||!registeredData.users.length){
       registeredHost.textContent='لا توجد حسابات محفوظة بعد.';
+    }
 
     requestsHost.innerHTML='';
+
     (requestsData.requests||[]).forEach(q=>{
+
       let row=document.createElement('div');
       row.style.cssText='border-top:1px solid #343b5e;padding:9px 0';
+
       let info=document.createElement('div');
-      info.textContent=(q.email||q.phoneNumber||'حساب بدون بريد')+' | '+q.reference+' | '+q.amount+' جنيه';
+
+      info.textContent=
+        (q.email||q.phoneNumber||'حساب بدون بريد')+
+        ' | '+q.reference+
+        ' | '+q.amount+' جنيه';
+
       let b=document.createElement('button');
       b.className='btn primary';
       b.textContent='تأكيد الدفع وتفعيل 30 يومًا';
+
       b.onclick=async()=>{
+
         if(!confirm('هل تحققت بنفسك من وصول مبلغ 49 جنيهًا؟'))return;
+
         try{
+
           await api('adminApproveRequest',{requestId:q.id});
           row.remove();
           await refreshInfo();
-        }catch(e){alert(e.message)}
+
+        }catch(e){
+
+          alert(e.message);
+
+        }
+
       };
+
       row.append(info,b);
       requestsHost.append(row);
+
     });
-    if(!requestsData.requests||!requestsData.requests.length)
+
+    if(!requestsData.requests||!requestsData.requests.length){
       requestsHost.textContent='لا توجد طلبات معلقة.';
+    }
 
     usersHost.innerHTML='';
+
     (usersData.users||[]).forEach(member=>{
+
       let row=document.createElement('div');
       row.style.cssText='border-top:1px solid #343b5e;padding:9px 0';
+
       let info=document.createElement('div');
-      info.textContent=(member.email||member.phoneNumber||'حساب بدون بريد')+' | ينتهي: '+member.expiresAt;
+
+      info.textContent=
+        (member.email||member.phoneNumber||'حساب بدون بريد')+
+        ' | ينتهي: '+member.expiresAt;
+
       let cancel=document.createElement('button');
       cancel.className='btn ghost';
       cancel.style.marginTop='7px';
       cancel.textContent='إلغاء Plus';
+
       cancel.onclick=async()=>{
+
         if(!confirm('هل تريد إلغاء Professor Plus لهذا المستخدم فورًا؟'))return;
+
         cancel.disabled=true;
+
         try{
+
           const result=await api('adminCancelPlus',{uid:member.uid});
+
           alert(result.message||'تم إلغاء الاشتراك.');
+
           row.remove();
-          if(!usersHost.children.length)
+
+          if(!usersHost.children.length){
             usersHost.textContent='لا يوجد مشتركون نشطون حاليًا.';
+          }
+
           await refreshInfo();
+
         }catch(e){
+
           alert(e.message);
           cancel.disabled=false;
+
         }
+
       };
+
       row.append(info,cancel);
       usersHost.append(row);
+
     });
-    if(!usersData.users||!usersData.users.length)
+
+    if(!usersData.users||!usersData.users.length){
       usersHost.textContent='لا يوجد مشتركون نشطون حاليًا.';
+    }
+
   }catch(e){
+
     requestsHost.textContent=e.message;
     usersHost.textContent=e.message;
+
   }
+
 };
 
+// إنشاء رقم للمحادثة
 function makeConversationId(){
+
   return 'c_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);
+
 }
 
+// استخراج الرسائل الحالية
 function currentMessages(){
-  return Array.from($('messages').querySelectorAll('.msg')).slice(-24).map(el=>({
-    role:el.classList.contains('user')?'user':'assistant',
-    text:(el.textContent||'').slice(0,1200)
-  }));
+
+  return Array.from($('messages').querySelectorAll('.msg'))
+    .slice(-24)
+    .map(el=>({
+      role:el.classList.contains('user')?'user':'assistant',
+      text:(el.textContent||'').slice(0,1200)
+    }));
+
 }
 
+// حفظ المحادثة تلقائيًا
 function scheduleConversationSave(){
+
   if(!user||!$('messages').children.length)return;
+
   clearTimeout(conversationSaveTimer);
+
   conversationSaveTimer=setTimeout(saveCurrentConversation,900);
+
 }
 
 async function saveCurrentConversation(){
+
   if(!user||!$('messages').children.length)return;
-  if(!currentConversationId)currentConversationId=makeConversationId();
+
+  if(!currentConversationId){
+    currentConversationId=makeConversationId();
+  }
+
   const messages=currentMessages();
+
   const first=messages.find(m=>m.role==='user');
+
   const title=(first?first.text:'محادثة جديدة').slice(0,70);
+
   try{
+
     await api('saveConversation',{
-      conversation:{id:currentConversationId,title,messages}
+      conversation:{
+        id:currentConversationId,
+        title,
+        messages
+      }
     });
+
     await loadConversations(false);
-  }catch(e){console.warn('Conversation save:',e.message)}
+
+  }catch(e){
+
+    console.warn('Conversation save:',e.message);
+
+  }
+
 }
 
+// تحميل قائمة المحادثات
 async function loadConversations(showError=true){
+
   if(!user)return;
+
   const host=$('conversationList');
+
   host.textContent='جارٍ تحميل المحادثات...';
+
   try{
+
     const data=await api('listConversations');
+
     host.innerHTML='';
+
     const items=data.conversations||[];
+
     if(!items.length){
       host.textContent='لا توجد محادثات محفوظة بعد.';
       return;
     }
+
     items.forEach(item=>{
+
       const row=document.createElement('div');
       row.className='historyItem';
 
@@ -408,206 +691,400 @@ async function loadConversations(showError=true){
       rename.className='btn ghost mini';
       rename.textContent='✎';
       rename.title='إعادة تسمية';
+
       rename.onclick=async()=>{
+
         const name=prompt('اكتب الاسم الجديد للمحادثة:',item.title||'');
+
         if(!name||!name.trim())return;
+
         try{
-          await api('renameConversation',{id:item.id,title:name.trim().slice(0,70)});
+
+          await api('renameConversation',{
+            id:item.id,
+            title:name.trim().slice(0,70)
+          });
+
           await loadConversations();
-        }catch(e){alert(e.message)}
+
+        }catch(e){
+
+          alert(e.message);
+
+        }
+
       };
 
       const del=document.createElement('button');
       del.className='btn ghost mini';
       del.textContent='×';
       del.title='حذف';
+
       del.onclick=async()=>{
+
         if(!confirm('حذف هذه المحادثة نهائيًا؟'))return;
+
         try{
+
           await api('deleteConversation',{id:item.id});
+
           if(currentConversationId===item.id){
+
             currentConversationId=null;
             $('messages').innerHTML='';
+
           }
+
           await loadConversations();
-        }catch(e){alert(e.message)}
+
+        }catch(e){
+
+          alert(e.message);
+
+        }
+
       };
 
       row.append(open,rename,del);
       host.append(row);
+
     });
+
   }catch(e){
-    host.textContent=showError?'تعذر تحميل المحادثات: '+e.message:'تعذر تحديث القائمة';
+
+    host.textContent=showError
+      ?'تعذر تحميل المحادثات: '+e.message
+      :'تعذر تحديث القائمة';
+
   }
+
 }
 
+// فتح محادثة محفوظة
 async function openConversation(id){
+
   try{
+
     const data=await api('getConversation',{id});
+
     $('messages').innerHTML='';
     currentConversationId=id;
+
     (data.conversation.messages||[]).forEach(m=>
       add(m.role==='user'?'user':'assistant',m.text||'')
     );
+
     $('welcome').classList.add('hidden');
     $('visionBox').classList.add('hidden');
     $('chatBox').classList.remove('hidden');
+
     currentMode='Chat';
+
     document.querySelectorAll('[data-mode]').forEach(x=>
       x.classList.toggle('active',x.dataset.mode==='Chat')
     );
-  }catch(e){alert(e.message)}
+
+  }catch(e){
+
+    alert(e.message);
+
+  }
+
 }
 
+// بدء محادثة جديدة
 $('newChat').onclick=()=>{
+
   currentConversationId=null;
   $('messages').innerHTML='';
   $('prompt').value='';
+
   $('welcome').classList.remove('hidden');
   $('visionBox').classList.add('hidden');
   $('chatBox').classList.remove('hidden');
+
   currentMode='Chat';
+
   document.querySelectorAll('[data-mode]').forEach(x=>
     x.classList.toggle('active',x.dataset.mode==='Chat')
   );
+
 };
 
+// إرسال رسالة
 async function sendChat(){
+
   let t=$('prompt').value.trim();
+
   if(!t||busy)return;
+
   busy=true;
+
   $('prompt').value='';
+
   add('user',t);
+
   let out=add('ai','جارٍ التفكير...');
+
   try{
+
     let d=await api('chat',{
       message:'أنت TP Professor. '+modes[currentMode]+'\n'+t,
       mode:currentMode
     });
+
     out.textContent=d.reply||'لا يوجد رد.';
+
     scheduleConversationSave();
+
   }catch(e){
+
     out.textContent='تعذر إكمال الطلب: '+e.message;
-  }finally{busy=false}
+
+  }finally{
+
+    busy=false;
+
+  }
+
 }
 
+// الإملاء الصوتي
 $('voiceInput').onclick=()=>{
+
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+
   if(!SR){
     $('voiceStatus').textContent='الإملاء الصوتي غير مدعوم في هذا المتصفح.';
     return;
   }
+
   const rec=new SR();
+
   rec.lang='ar-EG';
   rec.interimResults=false;
   rec.maxAlternatives=1;
+
   $('voiceStatus').textContent='استمع الآن...';
+
   rec.onresult=e=>{
-    $('prompt').value=($('prompt').value+' '+e.results[0][0].transcript).trim();
+
+    $('prompt').value=
+      ($('prompt').value+' '+e.results[0][0].transcript).trim();
+
     $('voiceStatus').textContent='تم تحويل الكلام إلى نص.';
+
   };
-  rec.onerror=()=>{$('voiceStatus').textContent='لم ينجح التعرف على الصوت.'};
+
+  rec.onerror=()=>{
+    $('voiceStatus').textContent='لم ينجح التعرف على الصوت.';
+  };
+
   rec.onend=()=>{
-    if($('voiceStatus').textContent==='استمع الآن...')
+
+    if($('voiceStatus').textContent==='استمع الآن...'){
       $('voiceStatus').textContent='انتهى الاستماع.';
+    }
+
   };
+
   rec.start();
+
 };
 
+// قراءة آخر رد صوتيًا
 $('readLast').onclick=()=>{
+
   const last=Array.from($('messages').querySelectorAll('.ai')).pop();
-  if(!last)return $('voiceStatus').textContent='لا يوجد رد لقراءته.';
-  if(!('speechSynthesis' in window))
+
+  if(!last){
+    return $('voiceStatus').textContent='لا يوجد رد لقراءته.';
+  }
+
+  if(!('speechSynthesis' in window)){
     return $('voiceStatus').textContent='القراءة الصوتية غير مدعومة.';
+  }
+
   speechSynthesis.cancel();
+
   const u=new SpeechSynthesisUtterance(last.textContent);
+
   u.lang='ar-EG';
+
   speechSynthesis.speak(u);
+
 };
 
+// أزرار المحادثة
 $('send').onclick=sendChat;
+
 $('prompt').onkeydown=e=>{
+
   if(e.key==='Enter'&&!e.shiftKey){
+
     e.preventDefault();
     sendChat();
+
   }
+
 };
 
+// التنقل بين الأدوات
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
+
   currentMode=b.dataset.mode;
+
   document.querySelectorAll('[data-mode]').forEach(x=>
     x.classList.toggle('active',x===b)
   );
+
   let vision=currentMode==='Vision';
+
   $('visionBox').classList.toggle('hidden',!vision);
   $('chatBox').classList.toggle('hidden',vision);
   $('welcome').classList.toggle('hidden',vision);
+
   $('prompt').placeholder='اكتب سؤالك في '+b.textContent.trim();
+
 });
 
+// اختيار صورة
 $('imageFile').onchange=e=>{
+
   let f=e.target.files[0];
+
   if(!f)return;
-  if(!f.type.startsWith('image/'))return note('اختر ملف صورة صالحًا.');
-  if(f.size>5*1024*1024)return note('حجم الصورة يجب ألا يتجاوز 5 ميجابايت.');
+
+  if(!f.type.startsWith('image/')){
+    return note('اختر ملف صورة صالحًا.');
+  }
+
+  if(f.size>5*1024*1024){
+    return note('حجم الصورة يجب ألا يتجاوز 5 ميجابايت.');
+  }
+
   selectedImage=f;
+
   $('preview').src=URL.createObjectURL(f);
   $('preview').classList.remove('hidden');
+
 };
 
+// تحليل الصورة
 $('analyze').onclick=async()=>{
-  if(!selectedImage)return note('اختر صورة أولاً.');
+
+  if(!selectedImage){
+    return note('اختر صورة أولاً.');
+  }
+
   if(busy)return;
+
   busy=true;
+
   let out=add('ai','جارٍ تحليل الصورة...');
+
   try{
+
     let dataUrl=await new Promise((res,rej)=>{
+
       let r=new FileReader();
+
       r.onload=()=>res(r.result);
       r.onerror=rej;
+
       r.readAsDataURL(selectedImage);
+
     });
+
     let d=await api('analyzeImage',{
       imageData:dataUrl,
       question:$('imagePrompt').value||'اشرح محتوى الصورة'
     });
+
     out.textContent=d.reply||'تم التحليل.';
+
     scheduleConversationSave();
+
     await refreshInfo();
+
   }catch(e){
+
     out.textContent=e.message;
-    if(e.message.includes('PLUS_REQUIRED'))
+
+    if(e.message.includes('PLUS_REQUIRED')){
       $('subModal').classList.remove('hidden');
-  }finally{busy=false}
+    }
+
+  }finally{
+
+    busy=false;
+
+  }
+
 };
 
-$('openSub').onclick=()=>$('subModal').classList.remove('hidden');
-$('closeSub').onclick=()=>$('subModal').classList.add('hidden');
-$('copyPhone').onclick=()=>navigator.clipboard.writeText('01064240963');
+// نافذة الاشتراك
+$('openSub').onclick=()=>{
+  $('subModal').classList.remove('hidden');
+};
 
+$('closeSub').onclick=()=>{
+  $('subModal').classList.add('hidden');
+};
+
+$('copyPhone').onclick=()=>{
+  navigator.clipboard.writeText('01064240963');
+};
+
+// إرسال طلب الاشتراك
 $('submitPayment').onclick=async()=>{
+
   let ref=$('paymentRef').value.trim();
-  if(!ref)return $('paymentMsg').textContent='أدخل مرجع التحويل.';
+
+  if(!ref){
+    return $('paymentMsg').textContent='أدخل مرجع التحويل.';
+  }
+
   try{
-    let d=await api('createSubscriptionRequest',{transactionReference:ref});
+
+    let d=await api('createSubscriptionRequest',{
+      transactionReference:ref
+    });
+
     $('paymentMsg').textContent=d.message||'تم إرسال الطلب للمراجعة.';
-  }catch(e){$('paymentMsg').textContent=e.message}
+
+  }catch(e){
+
+    $('paymentMsg').textContent=e.message;
+
+  }
+
 };
 
-$('signup').onclick=()=>authAction('signup');
-$('login').onclick=()=>authAction('login');
-$('google').onclick=()=>authAction('google');
-$('facebook').onclick=()=>authAction('facebook');
+// ربط Facebook فقط؛ تسجيل الدخول موجود في /login/
 $('linkFacebook').onclick=linkFacebookAccount;
-$('logout').onclick=()=>auth&&auth.signOut();
 
-window.addEventListener('load',async()=>{
+// تحميل إعدادات Firebase
+window.addEventListener('load',()=>{
+
   let s=document.createElement('script');
+
   s.src='../firebase-config.js';
+
   s.onload=initFirebase;
-  s.onerror=()=>{$('authMsg').textContent='ملف firebase-config.js غير موجود.'};
+
+  s.onerror=()=>{
+
+    $('appView').classList.remove('hidden');
+
+    note('ملف firebase-config.js غير موجود. تأكد من وجوده في مجلد site.');
+
+  };
+
   document.head.append(s);
+
 });
+
 </script>
 </body>
 </html>
