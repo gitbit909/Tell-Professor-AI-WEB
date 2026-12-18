@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090b1b">
+  <meta name="description" content="اختر طريقة استخدام Tell Professor AI: الدخول إلى منصة الذكاء الاصطناعي أو تنزيل تطبيق Android أو Windows.">
+  <title>اختر طريقة الاستخدام | Tell Professor AI</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background:
+        radial-gradient(circle at 50% 0%, #292052 0%, transparent 45%),
+        #090b1b;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 18px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 950px;
+      text-align: center;
+    }
+
+    .logo {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 18px;
+      border-radius: 23px;
+      background: linear-gradient(135deg, #8b5cf6, #5631bd);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 35px;
+      font-weight: bold;
+      box-shadow: 0 10px 40px #7046d355;
+    }
+
+    .brand {
+      font-size: 30px;
+      font-weight: bold;
+      letter-spacing: .5px;
+    }
+
+    .brand span {
+      color: #a78bfa;
+    }
+
+    .subtitle {
+      color: #aaa9c0;
+      margin-top: 12px;
+      line-height: 1.8;
+      font-size: 15px;
+    }
+
+    h1 {
+      font-size: clamp(25px, 5vw, 38px);
+      margin-top: 45px;
+      margin-bottom: 12px;
+    }
+
+    .description {
+      color: #aaa9c0;
+      line-height: 1.8;
+      margin-bottom: 35px;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      text-align: right;
+    }
+
+    .option {
+      background: #15172d;
+      border: 1px solid #302c50;
+      border-radius: 20px;
+      padding: 27px 22px;
+      text-decoration: none;
+      color: white;
+      transition: .25s;
+      display: flex;
+      flex-direction: column;
+      min-height: 230px;
+    }
+
+    .option:hover {
+      transform: translateY(-6px);
+      border-color: #8b5cf6;
+      background: #1c1a38;
+    }
+
+    .option-icon {
+      width: 55px;
+      height: 55px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+      background: #7046d333;
+      font-size: 27px;
+      margin-bottom: 20px;
+    }
+
+    .option h2 {
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+
+    .option p {
+      color: #aaa9c0;
+      line-height: 1.8;
+      font-size: 14px;
+      flex: 1;
+    }
+
+    .action {
+      display: inline-block;
+      margin-top: 22px;
+      padding: 12px;
+      border-radius: 11px;
+      text-align: center;
+      background: #7046d3;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .home {
+      display: inline-block;
+      margin-top: 35px;
+      color: #b9a4ff;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    footer {
+      margin-top: 45px;
+      color: #77758e;
+      font-size: 12px;
+    }
+
+    @media (max-width: 700px) {
+      .options {
+        grid-template-columns: 1fr;
+      }
+
+      .option {
+        min-height: 190px;
+      }
+
+      h1 {
+        margin-top: 35px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+
+    <div class="logo">T</div>
+
+    <div class="brand">
+      TELL <span>PROFESSOR</span> AI
+    </div>
+
+    <p class="subtitle">
+      YOUR AI. YOUR TOOLS. YOUR FUTURE!
+    </p>
+
+    <h1>اختر طريقة استخدامك</h1>
+
+    <p class="description">
+      ابدأ رحلتك مع أدوات الذكاء الاصطناعي بالطريقة المناسبة لجهازك.
+    </p>
+
+    <section class="options">
+
+      <a class="option" href="/login">
+        <div class="option-icon">🌐</div>
+        <h2>دخول المنصة</h2>
+        <p>
+          استخدم أدوات الذكاء الاصطناعي مباشرة من المتصفح.
+        </p>
+        <span class="action">الدخول إلى المنصة ←</span>
+      </a>
+
+      <a class="option" href="#" id="apkLink">
+        <div class="option-icon">📱</div>
+        <h2>تطبيق Android</h2>
+        <p>
+          احصل على نسخة Android من Tell Professor AI.
+        </p>
+        <span class="action">تنزيل APK ↓</span>
+      </a>
+
+      <a class="option" href="#" id="exeLink">
+        <div class="option-icon">💻</div>
+        <h2>برنامج Windows</h2>
+        <p>
+          استخدم Tell Professor AI على جهاز الكمبيوتر.
+        </p>
+        <span class="action">تنزيل EXE ↓</span>
+      </a>
+
+    </section>
+
+    <a class="home" href="/">العودة إلى الصفحة الرئيسية</a>
+
+    <footer>
+      © 2026 Tell Professor AI. All rights reserved.
+    </footer>
+
+  </main>
+</body>
+</html>
