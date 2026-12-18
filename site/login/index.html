@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090b1b">
+<title>تسجيل الدخول | Tell Professor AI</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;padding:20px;
+  display:grid;place-items:center;
+  background:radial-gradient(circle at top,#292052,#090b1b 65%);
+  color:white;font-family:Arial,sans-serif
+}
+.card{
+  width:100%;max-width:440px;padding:30px;
+  background:#15172d;border:1px solid #343052;
+  border-radius:22px;box-shadow:0 20px 60px #0005
+}
+.logo{
+  width:65px;height:65px;margin:auto auto 18px;
+  display:grid;place-items:center;border-radius:20px;
+  background:linear-gradient(135deg,#986bff,#5631bd);
+  font-size:25px;font-weight:bold
+}
+h1{text-align:center;font-size:25px}
+.desc{text-align:center;color:#aaa9c0;line-height:1.8;font-size:14px}
+label{display:block;color:#c7c4da;margin-top:18px;font-size:14px}
+input{
+  width:100%;padding:14px;margin-top:8px;
+  background:#090d20;border:1px solid #343052;
+  border-radius:11px;color:white;font-size:15px
+}
+button{
+  width:100%;padding:13px;margin-top:12px;
+  border:1px solid #514078;border-radius:11px;
+  background:#211a3a;color:white;font-size:15px;
+  cursor:pointer
+}
+.primary{background:linear-gradient(120deg,#986bff,#6540ca);border:0}
+#message{min-height:35px;color:#f4c6c6;font-size:13px;line-height:1.7}
+a{color:#b9a2ff;text-decoration:none}
+.links{text-align:center;margin-top:22px;font-size:13px;line-height:2}
+</style>
+</head>
+
+<body>
+<main class="card">
+  <div class="logo">TP</div>
+  <h1>أهلاً بك في Tell Professor AI</h1>
+  <p class="desc">سجّل الدخول للوصول إلى أدوات الذكاء الاصطناعي.</p>
+
+  <label for="email">البريد الإلكتروني</label>
+  <input id="email" type="email" autocomplete="email" placeholder="name@example.com">
+
+  <label for="password">كلمة المرور</label>
+  <input id="password" type="password" autocomplete="current-password" placeholder="كلمة المرور">
+
+  <button class="primary" id="login">تسجيل الدخول</button>
+  <button id="signup">إنشاء حساب جديد</button>
+
+  <p class="desc">أو سجّل الدخول باستخدام</p>
+  <button id="google">Google</button>
+  <button id="facebook">Facebook</button>
+
+  <p id="message"></p>
+
+  <div class="links">
+    <a href="/access/">العودة إلى صفحة الاختيارات</a>
+    <br>
+    <a href="/">الصفحة الرئيسية</a>
+  </div>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+
+<script>
+const $ = id => document.getElementById(id);
+let auth = null;
+
+function showError(error){
+  const messages = {
+    'auth/invalid-email':'البريد الإلكتروني غير صحيح.',
+    'auth/user-not-found':'الحساب غير موجود.',
+    'auth/wrong-password':'كلمة المرور غير صحيحة.',
+    'auth/invalid-credential':'بيانات تسجيل الدخول غير صحيحة.',
+    'auth/email-already-in-use':'هذا البريد مسجل بالفعل.',
+    'auth/weak-password':'كلمة المرور ضعيفة.',
+    'auth/popup-closed-by-user':'تم إغلاق نافذة تسجيل الدخول.',
+    'auth/unauthorized-domain':'الدومين غير مضاف إلى إعدادات Firebase.',
+    'auth/operation-not-allowed':'طريقة الدخول غير مفعّلة في Firebase.'
+  };
+  $('message').textContent =
+    messages[error.code] || error.message || 'حدث خطأ. حاول مرة أخرى.';
+}
+
+function start(){
+  const config = window.TP_FIREBASE_CONFIG;
+
+  if(!config || !config.apiKey){
+    $('message').textContent='إعدادات Firebase غير موجودة أو غير مكتملة.';
+    return;
+  }
+
+  try{
+    firebase.initializeApp(config);
+    auth = firebase.auth();
+
+    auth.onAuthStateChanged(user=>{
+      if(user){
+        window.location.replace('/platform/');
+      }
+    });
+  }catch(error){
+    $('message').textContent='تعذر تشغيل تسجيل الدخول: '+error.message;
+  }
+}
+
+async function emailAction(type){
+  if(!auth){
+    $('message').textContent='Firebase لم يتم تحميله بعد.';
+    return;
+  }
+
+  const email=$('email').value.trim();
+  const password=$('password').value;
+
+  if(!email || !password){
+    $('message').textContent='اكتب البريد الإلكتروني وكلمة المرور.';
+    return;
+  }
+
+  try{
+    $('message').textContent='جارٍ تنفيذ الطلب...';
+
+    if(type==='signup'){
+      await auth.createUserWithEmailAndPassword(email,password);
+    }else{
+      await auth.signInWithEmailAndPassword(email,password);
+    }
+  }catch(error){
+    showError(error);
+  }
+}
+
+async function socialLogin(type){
+  if(!auth){
+    $('message').textContent='Firebase لم يتم تحميله بعد.';
+    return;
+  }
+
+  try{
+    const provider = type==='google'
+      ? new firebase.auth.GoogleAuthProvider()
+      : new firebase.auth.FacebookAuthProvider();
+
+    await auth.signInWithPopup(provider);
+  }catch(error){
+    showError(error);
+  }
+}
+
+$('login').onclick=()=>emailAction('login');
+$('signup').onclick=()=>emailAction('signup');
+$('google').onclick=()=>socialLogin('google');
+$('facebook').onclick=()=>socialLogin('facebook');
+
+const configScript=document.createElement('script');
+configScript.src='../firebase-config.js';
+configScript.onload=start;
+configScript.onerror=()=>{
+  $('message').textContent='تعذر تحميل ملف إعدادات Firebase.';
+};
+document.head.appendChild(configScript);
+</script>
+</body>
+</html>
