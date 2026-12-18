@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -84,7 +85,7 @@ button{cursor:pointer}
   </div>
 </header>
 
-<!-- المنصة لا تعرض تسجيل الدخول؛ الدخول يتم من صفحة /login/ -->
+<!-- تسجيل الدخول يتم من صفحة /login/ -->
 <section id="appView" class="main hidden">
 
 <aside class="panel side">
@@ -123,15 +124,15 @@ button{cursor:pointer}
       <div id="conversationList" class="muted" style="margin-top:8px;display:flex;flex-direction:column;gap:7px">جارٍ تحميل المحادثات...</div>
     </div>
 
+    <!-- لوحة الإدارة: مشتركو Plus وطلبات الدفع فقط -->
     <div id="adminPanel" class="hidden" style="margin-top:10px">
-      <div class="muted">كل المستخدمين المسجلين</div>
-      <div id="adminRegisteredUsers" class="muted"></div>
 
       <div class="muted" style="margin-top:14px">المشتركون في Professor Plus</div>
       <div id="adminPlusUsers" class="muted"></div>
 
       <div class="muted" style="margin-top:14px">طلبات الدفع المعلقة</div>
       <div id="adminRequests" class="muted"></div>
+
     </div>
 
   </div>
@@ -208,7 +209,6 @@ button{cursor:pointer}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 
 <script>
-// إعدادات Firebase موجودة في firebase-config.js
 let firebaseReady=false;
 let auth=null;
 let user=null;
@@ -253,7 +253,6 @@ function configMissing(){
     window.TP_FIREBASE_CONFIG.apiKey==='YOUR_FIREBASE_API_KEY';
 }
 
-// تهيئة Firebase والتحقق من جلسة المستخدم
 async function initFirebase(){
 
   if(configMissing()){
@@ -277,9 +276,7 @@ async function initFirebase(){
 
       if(u){
 
-        // المستخدم مسجل بالفعل من صفحة /login/
         $('appView').classList.remove('hidden');
-
         $('userEmail').textContent=u.email||'حسابك';
 
         try{
@@ -293,7 +290,6 @@ async function initFirebase(){
 
       }else{
 
-        // لا توجد جلسة دخول؛ أعد المستخدم إلى صفحة تسجيل الدخول
         window.location.replace('/login/');
 
       }
@@ -310,7 +306,6 @@ async function initFirebase(){
   }
 }
 
-// رسائل أخطاء Firebase المستخدمة عند ربط Facebook
 function authErrorMessage(e){
 
   const messages={
@@ -324,7 +319,6 @@ function authErrorMessage(e){
   return messages[e&&e.code]||((e&&e.message)||'حدث خطأ غير متوقع. حاول مرة أخرى.');
 }
 
-// ربط Facebook بالحساب الحالي
 async function linkFacebookAccount(){
 
   if(!auth||!auth.currentUser){
@@ -365,7 +359,6 @@ async function linkFacebookAccount(){
   }
 }
 
-// الاتصال بالخادم
 async function api(action,payload={}){
 
   if(!user){
@@ -395,7 +388,6 @@ async function api(action,payload={}){
   return d;
 }
 
-// تحديث بيانات الاشتراك ورصيد الصور
 async function refreshInfo(){
 
   try{
@@ -433,7 +425,7 @@ async function refreshInfo(){
   }
 }
 
-// لوحة الإدارة
+// لوحة الإدارة: المشتركون وطلبات الدفع فقط
 $('adminToggle').onclick=async()=>{
 
   let box=$('adminPanel');
@@ -443,42 +435,16 @@ $('adminToggle').onclick=async()=>{
 
   const requestsHost=$('adminRequests');
   const usersHost=$('adminPlusUsers');
-  const registeredHost=$('adminRegisteredUsers');
 
   requestsHost.textContent='جارٍ تحميل الطلبات...';
   usersHost.textContent='جارٍ تحميل المشتركين...';
-  registeredHost.textContent='جارٍ تحميل المستخدمين...';
 
   try{
 
-    const [requestsData,usersData,registeredData]=await Promise.all([
+    const [requestsData,usersData]=await Promise.all([
       api('adminListRequests'),
-      api('adminListPlusUsers'),
-      api('adminListUsers')
+      api('adminListPlusUsers')
     ]);
-
-    registeredHost.innerHTML='';
-
-    (registeredData.users||[]).forEach(member=>{
-
-      let row=document.createElement('div');
-      row.style.cssText='border-top:1px solid #343b5e;padding:9px 0';
-
-      let info=document.createElement('div');
-
-      info.textContent=
-        'البريد: '+(member.email||'غير مسجل')+
-        ' | الهاتف: '+(member.phoneNumber||'غير مرتبط')+
-        ' | آخر دخول: '+(member.lastLoginAt||'غير متاح');
-
-      row.append(info);
-      registeredHost.append(row);
-
-    });
-
-    if(!registeredData.users||!registeredData.users.length){
-      registeredHost.textContent='لا توجد حسابات محفوظة بعد.';
-    }
 
     requestsHost.innerHTML='';
 
@@ -590,14 +556,10 @@ $('adminToggle').onclick=async()=>{
 
 };
 
-// إنشاء رقم للمحادثة
 function makeConversationId(){
-
   return 'c_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);
-
 }
 
-// استخراج الرسائل الحالية
 function currentMessages(){
 
   return Array.from($('messages').querySelectorAll('.msg'))
@@ -609,7 +571,6 @@ function currentMessages(){
 
 }
 
-// حفظ المحادثة تلقائيًا
 function scheduleConversationSave(){
 
   if(!user||!$('messages').children.length)return;
@@ -654,7 +615,6 @@ async function saveCurrentConversation(){
 
 }
 
-// تحميل قائمة المحادثات
 async function loadConversations(showError=true){
 
   if(!user)return;
@@ -760,7 +720,6 @@ async function loadConversations(showError=true){
 
 }
 
-// فتح محادثة محفوظة
 async function openConversation(id){
 
   try{
@@ -792,7 +751,6 @@ async function openConversation(id){
 
 }
 
-// بدء محادثة جديدة
 $('newChat').onclick=()=>{
 
   currentConversationId=null;
@@ -811,7 +769,6 @@ $('newChat').onclick=()=>{
 
 };
 
-// إرسال رسالة
 async function sendChat(){
 
   let t=$('prompt').value.trim();
@@ -849,7 +806,6 @@ async function sendChat(){
 
 }
 
-// الإملاء الصوتي
 $('voiceInput').onclick=()=>{
 
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -892,7 +848,6 @@ $('voiceInput').onclick=()=>{
 
 };
 
-// قراءة آخر رد صوتيًا
 $('readLast').onclick=()=>{
 
   const last=Array.from($('messages').querySelectorAll('.ai')).pop();
@@ -915,7 +870,6 @@ $('readLast').onclick=()=>{
 
 };
 
-// أزرار المحادثة
 $('send').onclick=sendChat;
 
 $('prompt').onkeydown=e=>{
@@ -929,7 +883,6 @@ $('prompt').onkeydown=e=>{
 
 };
 
-// التنقل بين الأدوات
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
 
   currentMode=b.dataset.mode;
@@ -948,7 +901,6 @@ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
 
 });
 
-// اختيار صورة
 $('imageFile').onchange=e=>{
 
   let f=e.target.files[0];
@@ -970,7 +922,6 @@ $('imageFile').onchange=e=>{
 
 };
 
-// تحليل الصورة
 $('analyze').onclick=async()=>{
 
   if(!selectedImage){
@@ -1023,7 +974,6 @@ $('analyze').onclick=async()=>{
 
 };
 
-// نافذة الاشتراك
 $('openSub').onclick=()=>{
   $('subModal').classList.remove('hidden');
 };
@@ -1036,7 +986,6 @@ $('copyPhone').onclick=()=>{
   navigator.clipboard.writeText('01064240963');
 };
 
-// إرسال طلب الاشتراك
 $('submitPayment').onclick=async()=>{
 
   let ref=$('paymentRef').value.trim();
@@ -1061,10 +1010,8 @@ $('submitPayment').onclick=async()=>{
 
 };
 
-// ربط Facebook فقط؛ تسجيل الدخول موجود في /login/
 $('linkFacebook').onclick=linkFacebookAccount;
 
-// تحميل إعدادات Firebase
 window.addEventListener('load',()=>{
 
   let s=document.createElement('script');
