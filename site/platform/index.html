@@ -19,15 +19,7 @@ button{cursor:pointer}
 .wrap{max-width:1200px;margin:auto;padding:22px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:12px 0 20px}
 .brand{display:flex;align-items:center;gap:12px}
-.logo {
-  width: 46px;
-  height: 46px;
-  border-radius: 15px;
-  object-fit: contain;
-  display: block;
-  flex: 0 0 46px;
-  background: #15172d;
-}
+.logo{width:46px;height:46px;border-radius:15px;object-fit:contain;display:block;flex:0 0 46px;background:#15172d}
 .brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.5px}
 .brand b{font-size:19px}
 .btn{border:1px solid #57428c;background:#261b45;color:white;padding:10px 15px;border-radius:11px}
@@ -122,7 +114,6 @@ button{cursor:pointer}
 @media(min-width:761px){
   .drawerBackdrop{display:none!important}
 }
-
 </style>
 </head>
 
@@ -132,11 +123,7 @@ button{cursor:pointer}
 <header class="top">
   <button id="menuToggle" class="btn ghost menuToggle" type="button" aria-label="فتح القائمة" aria-expanded="false">☰</button>
   <div class="brand">
-    <img
-  class="logo"
-  src="/tell-professor-ai-robot-icon.png"
-  alt="Tell Professor AI Robot"
->
+    <img class="logo" src="/tell-professor-ai-robot-icon.png" alt="Tell Professor AI Robot">
     <div>
       <b>TP Professor</b>
       <small>AI MULTI-TOOL PLATFORM</small>
@@ -147,17 +134,17 @@ button{cursor:pointer}
   </div>
 </header>
 
-<!-- تسجيل الدخول يتم من صفحة /login/ -->
 <section id="appView" class="main hidden">
 
 <div id="drawerBackdrop" class="drawerBackdrop" aria-hidden="true"></div>
+
 <aside id="appSidebar" class="panel side">
   <div class="row" style="justify-content:space-between;align-items:center">
     <b>القائمة</b>
     <button class="btn ghost" type="button" onclick="document.body.classList.remove('drawer-open');document.getElementById('menuToggle').setAttribute('aria-expanded','false')" aria-label="إغلاق القائمة">✕</button>
   </div>
-  <div class="muted">الأدوات</div>
 
+  <div class="muted">الأدوات</div>
   <button class="tool active" data-mode="Chat">✦ المحادثة</button>
   <button class="tool" data-mode="Writer">✎ الكاتب</button>
   <button class="tool" data-mode="Translate">⇄ الترجمة</button>
@@ -167,7 +154,6 @@ button{cursor:pointer}
   <button class="tool" data-mode="Vision">▧ تحليل الصور</button>
 
   <div class="panel">
-
     <div class="muted">حسابك</div>
     <div id="planText">الخطة المجانية</div>
     <div id="quota" class="quota">3 تحليلات صور مجانية</div>
@@ -182,6 +168,9 @@ button{cursor:pointer}
     <button id="openSub" class="btn primary" style="width:100%;margin-top:10px">Professor Plus</button>
     <button id="adminToggle" class="btn ghost hidden" style="width:100%;margin-top:8px">إدارة طلبات Plus</button>
 
+    <!-- زر تسجيل الخروج الجديد -->
+    <button id="logout" class="btn ghost" type="button" style="width:100%;margin-top:8px;border-color:#8b4654;color:#ffc2cb">🚪 تسجيل الخروج</button>
+
     <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
       <div class="row" style="justify-content:space-between">
         <b>محادثاتي</b>
@@ -190,22 +179,16 @@ button{cursor:pointer}
       <div id="conversationList" class="muted" style="margin-top:8px;display:flex;flex-direction:column;gap:7px">جارٍ تحميل المحادثات...</div>
     </div>
 
-    <!-- لوحة الإدارة: مشتركو Plus وطلبات الدفع فقط -->
     <div id="adminPanel" class="hidden" style="margin-top:10px">
-
       <div class="muted" style="margin-top:14px">المشتركون في Professor Plus</div>
       <div id="adminPlusUsers" class="muted"></div>
-
       <div class="muted" style="margin-top:14px">طلبات الدفع المعلقة</div>
       <div id="adminRequests" class="muted"></div>
-
     </div>
-
   </div>
 </aside>
 
 <main class="panel content">
-
   <div id="welcome" class="welcome">
     <div class="muted">WELCOME TO YOUR AI WORKSPACE</div>
     <h1>فكّر أوسع. <span>أنجز أسرع.</span></h1>
@@ -226,7 +209,6 @@ button{cursor:pointer}
 
   <div id="chatBox" class="composer">
     <textarea id="prompt" placeholder="اكتب سؤالك هنا..."></textarea>
-
     <div class="row" style="justify-content:space-between;margin-top:9px;gap:8px">
       <span class="muted">Enter للإرسال · Shift+Enter لسطر جديد</span>
       <div class="row">
@@ -234,13 +216,11 @@ button{cursor:pointer}
         <button id="send" class="btn primary">إرسال ↑</button>
       </div>
     </div>
-
     <div class="row" style="justify-content:flex-start;margin-top:7px">
       <button id="readLast" class="btn ghost" type="button">🔊 قراءة آخر رد</button>
       <span id="voiceStatus" class="muted"></span>
     </div>
   </div>
-
 </main>
 </section>
 
@@ -253,19 +233,14 @@ button{cursor:pointer}
       <h2>Professor Plus</h2>
       <button id="closeSub" class="btn ghost">إغلاق</button>
     </div>
-
     <div class="price">49 جنيهًا / 30 يومًا</div>
-
     <p class="muted">حوّل المبلغ عبر فودافون كاش إلى الرقم التالي، ثم أدخل مرجع التحويل لإرسال طلب مراجعة. لن يتم تفعيل الاشتراك إلا بعد مراجعة الدفع يدويًا.</p>
-
     <div class="panel">
       <b>01064240963</b>
       <button id="copyPhone" class="btn ghost">نسخ الرقم</button>
     </div>
-
     <label class="muted">مرجع التحويل</label>
     <input id="paymentRef" class="field" placeholder="أدخل مرجع العملية">
-
     <button id="submitPayment" class="btn primary" style="width:100%">إرسال طلب الاشتراك</button>
     <p id="paymentMsg" class="muted"></p>
   </div>
@@ -304,16 +279,18 @@ function closeDrawer(){
   const toggle=$('menuToggle');
   if(toggle)toggle.setAttribute('aria-expanded','false');
 }
+
 function toggleDrawer(){
   const opened=document.body.classList.toggle('drawer-open');
   $('menuToggle').setAttribute('aria-expanded',String(opened));
 }
+
 $('menuToggle').onclick=toggleDrawer;
 $('drawerBackdrop').onclick=closeDrawer;
+
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape')closeDrawer();
 });
-
 
 function note(t){
   $('notice').textContent=t;
@@ -336,7 +313,6 @@ function configMissing(){
 }
 
 async function initFirebase(){
-
   if(configMissing()){
     $('appView').classList.remove('hidden');
     note('إعدادات Firebase غير مكتملة. راجع ملف firebase-config.js.');
@@ -344,7 +320,6 @@ async function initFirebase(){
   }
 
   try{
-
     if(!firebase.apps.length){
       firebase.initializeApp(window.TP_FIREBASE_CONFIG);
     }
@@ -353,11 +328,9 @@ async function initFirebase(){
     firebaseReady=true;
 
     auth.onAuthStateChanged(async u=>{
-
       user=u;
 
       if(u){
-
         $('appView').classList.remove('hidden');
         $('userEmail').textContent=u.email||'حسابك';
 
@@ -369,27 +342,18 @@ async function initFirebase(){
 
         await refreshInfo();
         await loadConversations();
-
       }else{
-
         window.location.replace('/login/');
-
       }
-
     });
-
   }catch(e){
-
     console.error('Firebase initialization:',e);
-
     $('appView').classList.remove('hidden');
     note('تعذر تهيئة Firebase: '+e.message);
-
   }
 }
 
 function authErrorMessage(e){
-
   const messages={
     'auth/provider-already-linked':'طريقة الدخول دي مرتبطة بالحساب بالفعل.',
     'auth/account-exists-with-different-credential':'البريد ده مرتبط بطريقة دخول أخرى. ادخل بالطريقة القديمة أولاً ثم اربط Facebook من داخل حسابك.',
@@ -402,13 +366,11 @@ function authErrorMessage(e){
 }
 
 async function linkFacebookAccount(){
-
   if(!auth||!auth.currentUser){
     return $('facebookMsg').textContent='سجّل الدخول إلى حسابك الحالي أولاً.';
   }
 
   try{
-
     const provider=new firebase.auth.FacebookAuthProvider();
     provider.addScope('email');
 
@@ -425,24 +387,16 @@ async function linkFacebookAccount(){
     }catch(e){
       console.warn('Profile sync:',e.message);
     }
-
   }catch(e){
-
     if(e.code==='auth/credential-already-in-use'){
-
       $('facebookMsg').textContent='حساب Facebook ده مرتبط بحساب آخر بالفعل. سجّل الدخول للحساب المرتبط أولاً؛ لا يمكن دمج الحسابين تلقائياً.';
-
     }else{
-
       $('facebookMsg').textContent=authErrorMessage(e);
-
     }
-
   }
 }
 
 async function api(action,payload={}){
-
   if(!user){
     throw Error('سجّل الدخول أولاً');
   }
@@ -471,9 +425,7 @@ async function api(action,payload={}){
 }
 
 async function refreshInfo(){
-
   try{
-
     let d=await api('subscriptionInfo');
 
     quotaLeft=d.freeImagesLeft??3;
@@ -487,29 +439,38 @@ async function refreshInfo(){
       :'الخطة المجانية';
 
     try{
-
       let a=await api('adminListRequests');
-
       $('adminToggle').classList.remove('hidden');
       window.pendingAdmin=a.requests||[];
-
     }catch(_){
-
       $('adminToggle').classList.add('hidden');
-
     }
-
   }catch(e){
-
     $('quota').textContent='تعذر تحميل رصيد الصور';
     console.warn(e);
-
   }
 }
 
-// لوحة الإدارة: المشتركون وطلبات الدفع فقط
-$('adminToggle').onclick=async()=>{
+// تسجيل الخروج من Firebase
+$('logout').onclick=async()=>{
+  if(!auth||!auth.currentUser)return;
 
+  const button=$('logout');
+  button.disabled=true;
+  button.textContent='جارٍ تسجيل الخروج...';
+
+  try{
+    await auth.signOut();
+    window.location.replace('/login/');
+  }catch(e){
+    button.disabled=false;
+    button.textContent='🚪 تسجيل الخروج';
+    note('تعذر تسجيل الخروج: '+(e.message||'حاول مرة أخرى.'));
+  }
+};
+
+// لوحة الإدارة
+$('adminToggle').onclick=async()=>{
   let box=$('adminPanel');
   box.classList.toggle('hidden');
 
@@ -522,7 +483,6 @@ $('adminToggle').onclick=async()=>{
   usersHost.textContent='جارٍ تحميل المشتركين...';
 
   try{
-
     const [requestsData,usersData]=await Promise.all([
       api('adminListRequests'),
       api('adminListPlusUsers')
@@ -531,42 +491,31 @@ $('adminToggle').onclick=async()=>{
     requestsHost.innerHTML='';
 
     (requestsData.requests||[]).forEach(q=>{
-
       let row=document.createElement('div');
       row.style.cssText='border-top:1px solid #343b5e;padding:9px 0';
 
       let info=document.createElement('div');
-
-      info.textContent=
-        (q.email||q.phoneNumber||'حساب بدون بريد')+
-        ' | '+q.reference+
-        ' | '+q.amount+' جنيه';
+      info.textContent=(q.email||q.phoneNumber||'حساب بدون بريد')+
+        ' | '+q.reference+' | '+q.amount+' جنيه';
 
       let b=document.createElement('button');
       b.className='btn primary';
       b.textContent='تأكيد الدفع وتفعيل 30 يومًا';
 
       b.onclick=async()=>{
-
         if(!confirm('هل تحققت بنفسك من وصول مبلغ 49 جنيهًا؟'))return;
 
         try{
-
           await api('adminApproveRequest',{requestId:q.id});
           row.remove();
           await refreshInfo();
-
         }catch(e){
-
           alert(e.message);
-
         }
-
       };
 
       row.append(info,b);
       requestsHost.append(row);
-
     });
 
     if(!requestsData.requests||!requestsData.requests.length){
@@ -576,14 +525,11 @@ $('adminToggle').onclick=async()=>{
     usersHost.innerHTML='';
 
     (usersData.users||[]).forEach(member=>{
-
       let row=document.createElement('div');
       row.style.cssText='border-top:1px solid #343b5e;padding:9px 0';
 
       let info=document.createElement('div');
-
-      info.textContent=
-        (member.email||member.phoneNumber||'حساب بدون بريد')+
+      info.textContent=(member.email||member.phoneNumber||'حساب بدون بريد')+
         ' | ينتهي: '+member.expiresAt;
 
       let cancel=document.createElement('button');
@@ -592,17 +538,13 @@ $('adminToggle').onclick=async()=>{
       cancel.textContent='إلغاء Plus';
 
       cancel.onclick=async()=>{
-
         if(!confirm('هل تريد إلغاء Professor Plus لهذا المستخدم فورًا؟'))return;
 
         cancel.disabled=true;
 
         try{
-
           const result=await api('adminCancelPlus',{uid:member.uid});
-
           alert(result.message||'تم إلغاء الاشتراك.');
-
           row.remove();
 
           if(!usersHost.children.length){
@@ -610,32 +552,23 @@ $('adminToggle').onclick=async()=>{
           }
 
           await refreshInfo();
-
         }catch(e){
-
           alert(e.message);
           cancel.disabled=false;
-
         }
-
       };
 
       row.append(info,cancel);
       usersHost.append(row);
-
     });
 
     if(!usersData.users||!usersData.users.length){
       usersHost.textContent='لا يوجد مشتركون نشطون حاليًا.';
     }
-
   }catch(e){
-
     requestsHost.textContent=e.message;
     usersHost.textContent=e.message;
-
   }
-
 };
 
 function makeConversationId(){
@@ -643,28 +576,21 @@ function makeConversationId(){
 }
 
 function currentMessages(){
-
   return Array.from($('messages').querySelectorAll('.msg'))
     .slice(-24)
     .map(el=>({
       role:el.classList.contains('user')?'user':'assistant',
       text:(el.textContent||'').slice(0,1200)
     }));
-
 }
 
 function scheduleConversationSave(){
-
   if(!user||!$('messages').children.length)return;
-
   clearTimeout(conversationSaveTimer);
-
   conversationSaveTimer=setTimeout(saveCurrentConversation,900);
-
 }
 
 async function saveCurrentConversation(){
-
   if(!user||!$('messages').children.length)return;
 
   if(!currentConversationId){
@@ -672,13 +598,10 @@ async function saveCurrentConversation(){
   }
 
   const messages=currentMessages();
-
   const first=messages.find(m=>m.role==='user');
-
   const title=(first?first.text:'محادثة جديدة').slice(0,70);
 
   try{
-
     await api('saveConversation',{
       conversation:{
         id:currentConversationId,
@@ -688,27 +611,19 @@ async function saveCurrentConversation(){
     });
 
     await loadConversations(false);
-
   }catch(e){
-
     console.warn('Conversation save:',e.message);
-
   }
-
 }
 
 async function loadConversations(showError=true){
-
   if(!user)return;
 
   const host=$('conversationList');
-
   host.textContent='جارٍ تحميل المحادثات...';
 
   try{
-
     const data=await api('listConversations');
-
     host.innerHTML='';
 
     const items=data.conversations||[];
@@ -719,7 +634,6 @@ async function loadConversations(showError=true){
     }
 
     items.forEach(item=>{
-
       const row=document.createElement('div');
       row.className='historyItem';
 
@@ -735,26 +649,18 @@ async function loadConversations(showError=true){
       rename.title='إعادة تسمية';
 
       rename.onclick=async()=>{
-
         const name=prompt('اكتب الاسم الجديد للمحادثة:',item.title||'');
-
         if(!name||!name.trim())return;
 
         try{
-
           await api('renameConversation',{
             id:item.id,
             title:name.trim().slice(0,70)
           });
-
           await loadConversations();
-
         }catch(e){
-
           alert(e.message);
-
         }
-
       };
 
       const del=document.createElement('button');
@@ -763,50 +669,36 @@ async function loadConversations(showError=true){
       del.title='حذف';
 
       del.onclick=async()=>{
-
         if(!confirm('حذف هذه المحادثة نهائيًا؟'))return;
 
         try{
-
           await api('deleteConversation',{id:item.id});
 
           if(currentConversationId===item.id){
-
             currentConversationId=null;
             $('messages').innerHTML='';
-
           }
 
           await loadConversations();
-
         }catch(e){
-
           alert(e.message);
-
         }
-
       };
 
       row.append(open,rename,del);
       host.append(row);
-
     });
-
   }catch(e){
-
     host.textContent=showError
       ?'تعذر تحميل المحادثات: '+e.message
       :'تعذر تحديث القائمة';
-
   }
-
 }
 
 async function openConversation(id){
-
   closeDrawer();
-  try{
 
+  try{
     const data=await api('getConversation',{id});
 
     $('messages').innerHTML='';
@@ -825,17 +717,12 @@ async function openConversation(id){
     document.querySelectorAll('[data-mode]').forEach(x=>
       x.classList.toggle('active',x.dataset.mode==='Chat')
     );
-
   }catch(e){
-
     alert(e.message);
-
   }
-
 }
 
 $('newChat').onclick=()=>{
-
   closeDrawer();
   currentConversationId=null;
   $('messages').innerHTML='';
@@ -850,48 +737,34 @@ $('newChat').onclick=()=>{
   document.querySelectorAll('[data-mode]').forEach(x=>
     x.classList.toggle('active',x.dataset.mode==='Chat')
   );
-
 };
 
 async function sendChat(){
-
   let t=$('prompt').value.trim();
-
   if(!t||busy)return;
 
   busy=true;
-
   $('prompt').value='';
 
   add('user',t);
-
   let out=add('ai','جارٍ التفكير...');
 
   try{
-
     let d=await api('chat',{
       message:'أنت TP Professor. '+modes[currentMode]+'\n'+t,
       mode:currentMode
     });
 
     out.textContent=d.reply||'لا يوجد رد.';
-
     scheduleConversationSave();
-
   }catch(e){
-
     out.textContent='تعذر إكمال الطلب: '+e.message;
-
   }finally{
-
     busy=false;
-
   }
-
 }
 
 $('voiceInput').onclick=()=>{
-
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 
   if(!SR){
@@ -900,7 +773,6 @@ $('voiceInput').onclick=()=>{
   }
 
   const rec=new SR();
-
   rec.lang='ar-EG';
   rec.interimResults=false;
   rec.maxAlternatives=1;
@@ -908,12 +780,8 @@ $('voiceInput').onclick=()=>{
   $('voiceStatus').textContent='استمع الآن...';
 
   rec.onresult=e=>{
-
-    $('prompt').value=
-      ($('prompt').value+' '+e.results[0][0].transcript).trim();
-
+    $('prompt').value=($('prompt').value+' '+e.results[0][0].transcript).trim();
     $('voiceStatus').textContent='تم تحويل الكلام إلى نص.';
-
   };
 
   rec.onerror=()=>{
@@ -921,19 +789,15 @@ $('voiceInput').onclick=()=>{
   };
 
   rec.onend=()=>{
-
     if($('voiceStatus').textContent==='استمع الآن...'){
       $('voiceStatus').textContent='انتهى الاستماع.';
     }
-
   };
 
   rec.start();
-
 };
 
 $('readLast').onclick=()=>{
-
   const last=Array.from($('messages').querySelectorAll('.ai')).pop();
 
   if(!last){
@@ -947,28 +811,20 @@ $('readLast').onclick=()=>{
   speechSynthesis.cancel();
 
   const u=new SpeechSynthesisUtterance(last.textContent);
-
   u.lang='ar-EG';
-
   speechSynthesis.speak(u);
-
 };
 
 $('send').onclick=sendChat;
 
 $('prompt').onkeydown=e=>{
-
   if(e.key==='Enter'&&!e.shiftKey){
-
     e.preventDefault();
     sendChat();
-
   }
-
 };
 
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
-
   closeDrawer();
   currentMode=b.dataset.mode;
 
@@ -983,13 +839,10 @@ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
   $('welcome').classList.toggle('hidden',vision);
 
   $('prompt').placeholder='اكتب سؤالك في '+b.textContent.trim();
-
 });
 
 $('imageFile').onchange=e=>{
-
   let f=e.target.files[0];
-
   if(!f)return;
 
   if(!f.type.startsWith('image/')){
@@ -1001,14 +854,11 @@ $('imageFile').onchange=e=>{
   }
 
   selectedImage=f;
-
   $('preview').src=URL.createObjectURL(f);
   $('preview').classList.remove('hidden');
-
 };
 
 $('analyze').onclick=async()=>{
-
   if(!selectedImage){
     return note('اختر صورة أولاً.');
   }
@@ -1016,20 +866,14 @@ $('analyze').onclick=async()=>{
   if(busy)return;
 
   busy=true;
-
   let out=add('ai','جارٍ تحليل الصورة...');
 
   try{
-
     let dataUrl=await new Promise((res,rej)=>{
-
       let r=new FileReader();
-
       r.onload=()=>res(r.result);
       r.onerror=rej;
-
       r.readAsDataURL(selectedImage);
-
     });
 
     let d=await api('analyzeImage',{
@@ -1038,25 +882,17 @@ $('analyze').onclick=async()=>{
     });
 
     out.textContent=d.reply||'تم التحليل.';
-
     scheduleConversationSave();
-
     await refreshInfo();
-
   }catch(e){
-
     out.textContent=e.message;
 
     if(e.message.includes('PLUS_REQUIRED')){
       $('subModal').classList.remove('hidden');
     }
-
   }finally{
-
     busy=false;
-
   }
-
 };
 
 $('openSub').onclick=()=>{
@@ -1072,7 +908,6 @@ $('copyPhone').onclick=()=>{
 };
 
 $('submitPayment').onclick=async()=>{
-
   let ref=$('paymentRef').value.trim();
 
   if(!ref){
@@ -1080,43 +915,30 @@ $('submitPayment').onclick=async()=>{
   }
 
   try{
-
     let d=await api('createSubscriptionRequest',{
       transactionReference:ref
     });
 
     $('paymentMsg').textContent=d.message||'تم إرسال الطلب للمراجعة.';
-
   }catch(e){
-
     $('paymentMsg').textContent=e.message;
-
   }
-
 };
 
 $('linkFacebook').onclick=linkFacebookAccount;
 
 window.addEventListener('load',()=>{
-
   let s=document.createElement('script');
-
   s.src='../firebase-config.js';
-
   s.onload=initFirebase;
 
   s.onerror=()=>{
-
     $('appView').classList.remove('hidden');
-
     note('ملف firebase-config.js غير موجود. تأكد من وجوده في مجلد site.');
-
   };
 
   document.head.append(s);
-
 });
-
 </script>
 </body>
 </html>
