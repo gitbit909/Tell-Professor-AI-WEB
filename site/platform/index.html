@@ -66,14 +66,29 @@ button{cursor:pointer}
 .historyItem button:first-child{flex:1;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .historyItem .mini{padding:5px 8px;font-size:11px}
 .footer{text-align:center;color:#737c9d;font-size:11px;margin:25px 0}
+
 @media(max-width:760px){
-  .main{grid-template-columns:1fr}
-  .side{display:grid;grid-template-columns:repeat(3,1fr)}
-  .tool{text-align:center;padding:9px 5px;font-size:12px}
-  .top{align-items:flex-start}
+  .wrap{padding:10px}
+  .main{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}
+  .side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px}
+  .side > .muted,.side > .panel{grid-column:1/-1}
+  .tool{text-align:center;padding:11px 6px;font-size:13px;min-width:0}
+  .side > .panel{width:100%;min-width:0;padding:14px}
+  .top{align-items:center;gap:8px;padding:8px 0 14px}
+  .brand{gap:9px;min-width:0}
+  .brand b{font-size:17px}
+  .brand small{font-size:9px;letter-spacing:1px}
+  .content{min-height:0;gap:12px;padding:14px}
+  .welcome{padding:12px 6px}
+  .welcome h1{font-size:29px;margin:10px 0}
+  .welcome p{margin:8px 0}
+  .composer{margin-top:8px}
+  .composer textarea{min-height:110px}
   .msg{max-width:97%}
-  .wrap{padding:13px}
+  .row{gap:7px}
+  .footer{margin:18px 0}
 }
+
 </style>
 </head>
 
