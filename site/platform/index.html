@@ -20,7 +20,15 @@ button{cursor:pointer}
 .wrap{max-width:1200px;margin:auto;padding:22px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:12px 0 20px}
 .brand{display:flex;align-items:center;gap:12px}
-.logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(140deg,#b69cff,#6239c9);display:grid;place-items:center;font-size:23px;font-weight:900}
+.logo {
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  object-fit: contain;
+  display: block;
+  flex: 0 0 46px;
+  background: #15172d;
+}(140deg,#b69cff,#6239c9);display:grid;place-items:center;font-size:23px;font-weight:900}
 .brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.5px}
 .brand b{font-size:19px}
 .btn{border:1px solid #57428c;background:#261b45;color:white;padding:10px 15px;border-radius:11px}
