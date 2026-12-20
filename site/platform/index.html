@@ -878,41 +878,37 @@ function startSpeech(gender){
   speakNext();
 }
 
+
 $('readLast').onclick = () => {
   const last = Array.from(
     $('messages').querySelectorAll('.ai')
   ).pop();
 
-  if(!last){
+  if (!last) {
     $('voiceStatus').textContent = 'لا يوجد رد لقراءته.';
     return;
   }
 
-  if(!('speechSynthesis' in window)){
+  if (!('speechSynthesis' in window)) {
     $('voiceStatus').textContent = 'القراءة الصوتية غير مدعومة.';
     return;
   }
 
   pendingSpeechText = cleanForSpeech(last.textContent);
 
-  if(!pendingSpeechText){
+  if (!pendingSpeechText) {
     $('voiceStatus').textContent = 'لا يوجد نص واضح.';
     return;
   }
 
-  speechSynthesis.cancel();
-  $('voicePanel').classList.remove('hidden');
-  $('voiceStatus').textContent = 'اختار صوت القراءة.';
+  startSpeech('female');
 };
-
-$('femaleVoice').onclick = () => startSpeech('female');
-$('maleVoice').onclick = () => startSpeech('male');
 
 $('stopRead').onclick = () => {
   speechSynthesis.cancel();
-  $('voicePanel').classList.add('hidden');
   $('voiceStatus').textContent = 'تم إيقاف القراءة.';
 };
+
 
 
 $('send').onclick=sendChat;
