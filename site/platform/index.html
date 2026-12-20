@@ -221,13 +221,35 @@ button{cursor:pointer}
   <span id="voiceStatus" class="muted"></span>
 </div>
 
-<div id="voicePanel" class="panel hidden" style="margin-top:10px">
-  <b>اختار صوت القراءة</b>
-  <div class="row" style="margin-top:10px">
-    <button id="femaleVoice" class="btn primary" type="button">👩 صوت بنت</button>
-    <button id="maleVoice" class="btn ghost" type="button">👨 صوت ولد</button>
-    <button id="stopRead" class="btn ghost" type="button">⏹ إيقاف</button>
-  </div>
+$('readLast').onclick = () => {
+  const last = Array.from(
+    $('messages').querySelectorAll('.ai')
+  ).pop();
+
+  if(!last){
+    $('voiceStatus').textContent = 'لا يوجد رد لقراءته.';
+    return;
+  }
+
+  if(!('speechSynthesis' in window)){
+    $('voiceStatus').textContent = 'القراءة الصوتية غير مدعومة.';
+    return;
+  }
+
+  pendingSpeechText = cleanForSpeech(last.textContent);
+
+  if(!pendingSpeechText){
+    $('voiceStatus').textContent = 'لا يوجد نص واضح.';
+    return;
+  }
+
+  startSpeech('female');
+};
+
+$('stopRead').onclick = () => {
+  speechSynthesis.cancel();
+  $('voiceStatus').textContent = 'تم إيقاف القراءة.';
+};
 </div>
 
 </div>
