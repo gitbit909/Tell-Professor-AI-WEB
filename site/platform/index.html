@@ -635,6 +635,24 @@ async function saveCurrentConversation(){
 async function loadConversations(showError=true){
   if(!user)return;
 
+const toggleConversations = $('toggleConversations');
+const conversationList = $('conversationList');
+
+toggleConversations.onclick = () => {
+  const isHidden = conversationList.style.display === 'none';
+
+  conversationList.style.display = isHidden ? 'flex' : 'none';
+
+  toggleConversations.textContent = isHidden
+    ? '☰ إخفاء المحادثات'
+    : '☰ إظهار المحادثات';
+
+  toggleConversations.setAttribute(
+    'aria-expanded',
+    String(isHidden)
+  );
+};
+
   const host=$('conversationList');
   host.textContent='جارٍ تحميل المحادثات...';
 
