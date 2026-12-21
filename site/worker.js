@@ -154,6 +154,80 @@ async function handleApi(request) {
   }
 }
 
+async function handleTTS(request, env) {
+  if (request.method !== 'POST') {
+    return jsonResponse({ success: false, error: 'Method not allowed' }, 405);
+  }
+
+  if (!env || !env.ELEVENLABS_API_KEY) {
+    return jsonResponse({
+      success: false,
+      error: 'مفتاح ElevenLabs غير موجود في إعدادات Worker.'
+    }, 500);
+  }
+
+  try {
+    const body = await request.json();
+    const text = String(body.text || '').trim();
+
+    if (!text) {
+      return jsonResponse({ success: false, error: 'النص فارغ.' }, 400);
+    }
+
+    if (text.length > 5000) {
+      return jsonResponse({ success: false, error: 'النص طويل جدًا.' }, 400);
+    }
+
+    const voiceId = 'jAAHNNqlbAX9iWjJPEtE';
+
+    const response = await fetch(
+      `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`,
+      {
+        method: 'POST',
+        headers: {
+          'xi-api-key': env.ELEVENLABS_API_KEY,
+          'Content-Type': 'application/json',
+          'Accept': 'audio/mpeg'
+        },
+        body: JSON.stringify({
+          text,
+          model_id: 'eleven_multilingual_v2',
+          voice_settings: {
+            stability: 0.45,
+            similarity_boost: 0.8,
+            style: 0.15,
+            use_speaker_boost: true
+          }
+        })
+      }
+    );
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      return jsonResponse({
+        success: false,
+        error: 'ElevenLabs لم يتمكن من إنشاء الصوت.',
+        details: errorText.slice(0, 500)
+      }, 502);
+    }
+
+    return new Response(response.body, {
+      status: 200,
+      headers: {
+        'Content-Type': 'audio/mpeg',
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff'
+      }
+    });
+
+  } catch (error) {
+    return jsonResponse({
+      success: false,
+      error: 'حدث خطأ في تشغيل الصوت: ' + String(error.message || error)
+    }, 500);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
