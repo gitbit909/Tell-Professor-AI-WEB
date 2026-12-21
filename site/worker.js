@@ -178,7 +178,7 @@ async function handleTTS(request, env) {
       return jsonResponse({ success: false, error: 'النص طويل جدًا.' }, 400);
     }
 
-   const voiceId = 'Q1ngToYalkhk4o2grdnD';
+const voiceId = 'B3AAZKe2jJpp3ZIBgjym';
 
     const response = await fetch(
       `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`,
