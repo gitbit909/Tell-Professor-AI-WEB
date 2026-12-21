@@ -207,24 +207,25 @@ button{cursor:pointer}
     <button id="analyze" class="btn primary">تحليل الصورة</button>
   </div>
 
-
-
 <div id="chatBox" class="composer">
-  <textarea id="prompt" placeholder="اكتب سؤالك هنا..."></textarea>
-  <div class="row" style="justify-content:space-between;margin-top:9px;gap:8px">
-    <span class="muted">Enter للإرسال · Shift+Enter لسطر جديد</span>
-    <div class="row">
-      <button id="voiceInput" class="btn ghost" type="button" title="إملاء صوتي">🎙️</button>
-      <button id="send" class="btn primary">إرسال ↑</button>
-    </div>
+  <textarea id="prompt" placeholder="اكتب سؤالك هنا..." rows="3"></textarea>
 
-    <div class="row" style="justify-content:flex-start;margin-top:7px">
-      <button id="readLast" class="btn ghost" type="button">🔊 قراءة آخر رد</button>
-      <button id="stopRead" class="btn ghost" type="button">⏹ إيقاف</button>
+  <div class="row" style="justify-content:space-between;align-items:center;gap:8px;margin-top:9px">
+    <div class="row" style="justify-content:flex-start;align-items:center;gap:7px">
+      <button id="voiceInput" class="btn ghost" type="button" title="إملاء صوتي">🎙️</button>
+      <button id="readLast" class="btn ghost" type="button" title="قراءة آخر رد">🔊</button>
+      <button id="stopRead" class="btn ghost" type="button" title="إيقاف القراءة">⏹</button>
       <span id="voiceStatus" class="muted"></span>
     </div>
+
+    <button id="send" class="btn primary" type="button" title="إرسال">↑</button>
+  </div>
+
+  <div class="muted" style="font-size:12px;margin-top:6px">
+    Enter للإرسال · Shift+Enter لسطر جديد
   </div>
 </div>
+
 
 <div class="footer">*Powered by Professor *Almutasem ballh almaslmey</div>
 </div>
