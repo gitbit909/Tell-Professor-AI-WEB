@@ -228,6 +228,77 @@ const voiceId = 'B3AAZKe2jJpp3ZIBgjym';
   }
 }
 
+async function handleVoiceSession(request, env) {
+  if (request.method !== 'POST') {
+    return jsonResponse({ success: false, error: 'Method not allowed' }, 405);
+  }
+
+  if (!env || !env.ELEVENLABS_API_KEY) {
+    return jsonResponse({
+      success: false,
+      error: 'مفتاح ElevenLabs غير موجود في إعدادات Cloudflare.'
+    }, 500);
+  }
+
+  try {
+    const body = await request.json();
+    const token = String(body.token || '').trim();
+
+    if (!token) {
+      return jsonResponse({ success: false, error: 'يجب تسجيل الدخول أولاً.' }, 401);
+    }
+
+    // التحقق من أن المستخدم مسجل الدخول فعلًا عبر Firebase
+    const firebaseKey = 'AIzaSyAypiY9rE3YIgsiZcAdZTkmESZbH_xejI8';
+
+    const authResponse = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${firebaseKey}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken: token })
+      }
+    );
+
+    if (!authResponse.ok) {
+      return jsonResponse({ success: false, error: 'انتهت جلسة الدخول. سجّل الدخول مجددًا.' }, 401);
+    }
+
+    const agentId = 'agent_6001madaf414fzd8wavst2c0940e';
+
+    const voiceResponse = await fetch(
+      `https://api.elevenlabs.io/v1/convai/conversation/get_signed_url?agent_id=${agentId}`,
+      {
+        method: 'GET',
+        headers: {
+          'xi-api-key': env.ELEVENLABS_API_KEY
+        }
+      }
+    );
+
+    const voiceData = await voiceResponse.json();
+
+    if (!voiceResponse.ok || !voiceData.signed_url) {
+      return jsonResponse({
+        success: false,
+        error: 'تعذر إنشاء جلسة TP الصوتية.',
+        details: voiceData.detail || voiceData.message || ''
+      }, 502);
+    }
+
+    return jsonResponse({
+      success: true,
+      signedUrl: voiceData.signed_url
+    });
+
+  } catch (error) {
+    return jsonResponse({
+      success: false,
+      error: 'حدث خطأ في تجهيز المكالمة: ' + String(error.message || error)
+    }, 500);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
