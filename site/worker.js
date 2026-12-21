@@ -249,7 +249,8 @@ if (path === "/api/tts") {
 
 // AI API
 if (path === "/api" || path.startsWith("/api/")) {
-    }
+  return handleApi(request);
+}
 
     // Website assets must be available
     if (!env || !env.ASSETS) {
