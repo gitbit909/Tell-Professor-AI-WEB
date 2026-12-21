@@ -875,7 +875,7 @@ $('readLast').onclick = async () => {
       } catch (_) {}
 
       throw new Error(
-        errorData.error || 'تعذر إنشاء الصوت.'
+      errorData.details || errorData.error || 'تعذر إنشاء الصوت.'
       );
     }
 
