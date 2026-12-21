@@ -92,7 +92,12 @@ button{cursor:pointer}
   .brand b{font-size:16px}
   .brand small{font-size:8px}
   #userEmail{max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  #appView.main{display:flex;flex-direction:column;min-height:calc(100dvh - 70px);margin-top:0;gap:0}
+#appView.main{
+  display:grid;
+  grid-template-columns:245px minmax(0,1fr);
+  gap:18px;
+  margin-top:20px;
+}
   #appView.main.hidden{display:none!important}
   .content{order:1;flex:1;min-height:calc(100dvh - 90px);padding:14px 10px 12px;border:0;border-radius:0;background:transparent;gap:12px}
   .welcome{padding:18px 8px}
