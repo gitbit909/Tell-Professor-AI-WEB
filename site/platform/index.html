@@ -1072,6 +1072,23 @@ $('submitPayment').onclick=async()=>{
 
 $('linkFacebook').onclick=linkFacebookAccount;
 
+const conversationsButton = document.getElementById('toggleConversations');
+const conversationsBox = document.getElementById('conversationList');
+
+if (conversationsButton && conversationsBox) {
+  conversationsButton.addEventListener('click', function () {
+    const willShow = getComputedStyle(conversationsBox).display === 'none';
+
+    conversationsBox.style.display = willShow ? 'flex' : 'none';
+
+    conversationsButton.textContent = willShow
+      ? '☰ إخفاء المحادثات'
+      : '☰ إظهار المحادثات';
+
+    conversationsButton.setAttribute('aria-expanded', String(willShow));
+  });
+}
+
 window.addEventListener('load',()=>{
   let s=document.createElement('script');
   s.src='../firebase-config.js';
