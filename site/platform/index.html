@@ -10,7 +10,10 @@
 <link rel="canonical" href="https://tell-professor-ai-web.almoatasemballhalmslmy.workers.dev/">
 
 <style>
-:root{--bg:#080a16;--panel:#11152a;--panel2:#171c35;--line:#2b3152;--txt:#f5f6ff;--muted:#a4abc7;--purple:#8b5cf6;--cyan:#5eead4;--gold:#f6c66b}
+:root{
+  --bg:#080a16;--panel:#11152a;--panel2:#171c35;--line:#2b3152;
+  --txt:#f5f6ff;--muted:#a4abc7;--purple:#8b5cf6;--cyan:#5eead4;--gold:#f6c66b
+}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at 80% 0%,#25194d 0,transparent 40%),var(--bg);color:var(--txt);font-family:system-ui,Segoe UI,Tahoma,Arial,sans-serif;min-height:100vh}
 button,input,textarea{font:inherit}
@@ -31,11 +34,11 @@ button{cursor:pointer}
 .field{width:100%;background:#0b1022;color:white;border:1px solid var(--line);padding:13px;border-radius:11px;margin:7px 0 13px;outline:none}
 .field:focus{border-color:var(--purple)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.main{display:grid;grid-template-columns:245px 1fr;gap:18px;margin-top:20px}
-.side{display:flex;flex-direction:column;gap:9px}
+.main{display:grid;grid-template-columns:245px minmax(0,1fr);gap:18px;margin-top:20px}
+.side{display:flex;flex-direction:column;gap:9px;min-width:0}
 .tool{width:100%;text-align:right;background:transparent;border:1px solid transparent;color:#d5d8ea;padding:12px;border-radius:10px}
 .tool.active,.tool:hover{background:#241d40;border-color:#4b3977}
-.content{min-height:550px;display:flex;flex-direction:column;gap:14px}
+.content{min-height:550px;min-width:0;display:flex;flex-direction:column;gap:14px}
 .welcome{text-align:center;padding:24px}
 .welcome h1{font-size:clamp(27px,5vw,42px)}
 .welcome span{color:#b9a2ff}
@@ -50,93 +53,63 @@ button{cursor:pointer}
 .imagebox{border:1px dashed #66529c;padding:15px;border-radius:13px}
 .imagebox input{max-width:100%}
 .preview{max-width:180px;max-height:150px;border-radius:10px;margin-top:10px}
-.modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:15px;z-index:5}
+.modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:15px;z-index:50}
 .modal .panel{width:min(500px,100%)}
 .price{font-size:28px;color:var(--gold);font-weight:800}
-.historyItem{display:flex;gap:5px;align-items:center}
+.historyItem{display:flex;gap:5px;align-items:center;min-width:0}
 .historyItem button:first-child{flex:1;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .historyItem .mini{padding:5px 8px;font-size:11px}
 .footer{text-align:center;color:#737c9d;font-size:11px;margin:25px 0}
-
-@media(max-width:760px){
-  .wrap{padding:10px}
-  .main{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}
-  .side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px}
-  .side > .muted,.side > .panel{grid-column:1/-1}
-  .tool{text-align:center;padding:11px 6px;font-size:13px;min-width:0}
-  .side > .panel{width:100%;min-width:0;padding:14px}
-  .top{align-items:center;gap:8px;padding:8px 0 14px}
-  .brand{gap:9px;min-width:0}
-  .brand b{font-size:17px}
-  .brand small{font-size:9px;letter-spacing:1px}
-  .content{min-height:0;gap:12px;padding:14px}
-  .welcome{padding:12px 6px}
-  .welcome h1{font-size:29px;margin:10px 0}
-  .welcome p{margin:8px 0}
-  .composer{margin-top:8px}
-  .composer textarea{min-height:110px}
-  .msg{max-width:97%}
-  .row{gap:7px}
-  .footer{margin:18px 0}
-}
-
-/* Mobile ChatGPT-style workspace */
 .menuToggle{display:none;min-width:42px;padding:9px 12px;font-size:20px;line-height:1}
 .drawerBackdrop{display:none}
+
+/* Mobile: keep the sidebar beside the workspace */
 @media(max-width:760px){
   body{min-height:100dvh}
-  .wrap{max-width:none;min-height:100dvh;padding:0 12px 12px}
-  .top{position:sticky;top:0;z-index:20;background:rgba(8,10,22,.96);backdrop-filter:blur(14px);margin:0 -12px;padding:10px 12px;border-bottom:1px solid var(--line)}
-  .menuToggle{display:inline-flex;align-items:center;justify-content:center}
-  .brand{flex:1;justify-content:flex-start}
+  .wrap{max-width:none;min-height:100dvh;padding:0 8px 12px}
+  .top{position:sticky;top:0;z-index:20;background:rgba(8,10,22,.96);backdrop-filter:blur(14px);margin:0 -8px;padding:10px 8px;border-bottom:1px solid var(--line);gap:7px}
+  .menuToggle{display:none!important}
+  .brand{flex:1;justify-content:flex-start;gap:8px;min-width:0}
   .brand b{font-size:16px}
   .brand small{font-size:8px}
-  #userEmail{max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#appView.main{
-  display:grid;
-  grid-template-columns:245px minmax(0,1fr);
-  gap:18px;
-  margin-top:20px;
-  min-height:calc(100vh - 100px);
-}
-
-#appSidebar{
-  width:100%;
-  min-width:0;
-}
-
-#appView .content{
-  width:100%;
-  min-width:0;
-}
+  #userEmail{max-width:85px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #appView.main{display:grid;grid-template-columns:minmax(112px,31%) minmax(0,1fr);gap:8px;margin-top:10px;min-height:calc(100dvh - 85px);align-items:start}
   #appView.main.hidden{display:none!important}
-  .content{order:1;flex:1;min-height:calc(100dvh - 90px);padding:14px 10px 12px;border:0;border-radius:0;background:transparent;gap:12px}
-  .welcome{padding:18px 8px}
-  .welcome h1{font-size:28px}
+  #appSidebar.side{position:relative;top:auto;right:auto;bottom:auto;left:auto;z-index:1;width:100%;min-width:0;max-height:none;overflow:visible;margin:0;border-radius:12px;padding:8px;background:#101426;border:1px solid var(--line);box-shadow:none;display:flex;flex-direction:column;gap:7px;transform:none;visibility:visible}
+  #appSidebar>.row:first-child{justify-content:center!important;padding-bottom:5px;border-bottom:1px solid var(--line)}
+  #appSidebar>.row:first-child button{display:none!important}
+  #appSidebar .muted{font-size:11px;line-height:1.6}
+  #appSidebar .tool{text-align:right;padding:9px 5px;font-size:12px;min-width:0;overflow-wrap:anywhere}
+  #appSidebar>.panel{width:100%;min-width:0;padding:8px;border-radius:10px}
+  #appSidebar>.panel .btn{padding:8px 5px;font-size:11px;white-space:normal;line-height:1.5}
+  #appSidebar #conversationList{min-width:0;overflow-wrap:anywhere}
+  #appView .content{width:100%;min-width:0;min-height:calc(100dvh - 100px);padding:10px 7px 12px;border:0;border-radius:0;background:transparent;gap:10px}
+  .welcome{padding:18px 5px}
+  .welcome h1{font-size:25px;margin:10px 0}
+  .welcome p{font-size:12px;line-height:1.8}
   .messages{padding-bottom:12px}
-  .msg{max-width:96%;font-size:15px}
+  .msg{max-width:100%;font-size:14px;padding:10px}
   .composer{position:sticky;bottom:0;margin-top:auto;padding:10px 0 max(10px,env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(8,10,22,0),#080a16 18%)}
-  .composer textarea{min-height:58px;max-height:180px;resize:vertical;border-radius:20px;padding:14px}
-  .side#appSidebar{position:fixed;z-index:42;top:0;bottom:0;right:0;width:min(86vw,340px);max-height:100dvh;overflow-y:auto;margin:0;border-radius:0 0 0 18px;padding:18px 14px;background:#101426;border:1px solid var(--line);box-shadow:-18px 0 45px #0008;display:flex;flex-direction:column;gap:9px;transform:translateX(110%);visibility:hidden;transition:transform .24s ease,visibility .24s ease}
-  .side#appSidebar{
-  position:relative;
-  width:100%;
-  max-height:none;
-  overflow:visible;
-  margin:0;
-  border-radius:14px;
-  padding:10px;
-  background:#101426;
-  border:1px solid var(--line);
-  box-shadow:none;
-  display:flex;
-  flex-direction:column;
-  gap:9px;
-  transform:none;
-  visibility:visible;
+  .composer textarea{min-height:58px;max-height:180px;resize:vertical;border-radius:15px;padding:11px;font-size:14px}
+  .content .row{gap:5px}
+  .content .btn{padding:8px;font-size:12px}
+  .imagebox{padding:9px;min-width:0}
+  .imagebox textarea{font-size:13px}
+  .preview{max-width:100%;height:auto}
+  .footer{margin:15px 0;font-size:10px}
+  .drawerBackdrop{display:none!important}
 }
 @media(min-width:761px){
+  #appView.main{grid-template-columns:245px minmax(0,1fr)}
+  #appSidebar{position:relative;width:100%;min-width:0;transform:none;visibility:visible}
   .drawerBackdrop{display:none!important}
+}
+@media(max-width:380px){
+  #appView.main{grid-template-columns:minmax(105px,32%) minmax(0,1fr);gap:6px}
+  #appSidebar.side{padding:6px}
+  #appSidebar .tool{font-size:11px;padding:8px 4px}
+  #appSidebar>.panel{padding:6px}
+  .welcome h1{font-size:22px}
 }
 </style>
 </head>
@@ -192,23 +165,352 @@ button{cursor:pointer}
     <button id="openSub" class="btn primary" style="width:100%;margin-top:10px">Professor Plus</button>
     <button id="adminToggle" class="btn ghost hidden" style="width:100%;margin-top:8px">إدارة طلبات Plus</button>
 
-    <!-- زر تسجيل الخروج الجديد -->
     <button id="logout" class="btn ghost" type="button" style="width:100%;margin-top:8px;border-color:#8b4654;color:#ffc2cb">🚪 تسجيل الخروج</button>
-   <button id="newChat" type="button" style="display:none">محادثة جديدة</button>
-<button id="toggleConversations" class="btn ghost" type="button"
-  aria-expanded="false"
-  style="width:100%;margin-top:8px;text-align:right">
-  ☰ إظهار المحادثات
-</button>
+    <button id="newChat" type="button" style="display:none">محادثة جديدة</button>
 
-<button id="newConversationBtn" class="btn ghost" type="button"
-  style="display:none;width:100%;margin-top:7px;text-align:right">
-  ＋ محادثة جديدة
-</button>
+    <button id="toggleConversations" class="btn ghost" type="button" aria-expanded="false" style="width:100%;margin-top:8px;text-align:right">
+      ☰ إظهار المحادثات
+    </button>
 
-<div id="conversationList" class="muted"
-  style="margin-top:8px;display:none;flex-direction:column;gap:7px">
-  جارٍ تحميل المحادثات...
+    <button id="newConversationBtn" class="btn ghost" type="button" style="display:none;width:100%;margin-top:7px;text-align:right">
+      ＋ محادثة جديدة
+    </button>
+
+    <div id="conversationList" class="muted" style="margin-top:8px;display:none;flex-direction:column;gap:7px">
+      جارٍ تحميل المحادثات...
+    </div>
+  </div>
+
+  <div id="adminPanel" class="hidden" style="margin-top:10px">
+    <div class="muted" style="margin-top:14px">المشتركون في Professor Plus</div>
+    <div id="adminPlusUsers" class="muted"></div>
+    <div class="muted" style="margin-top:14px">طلبات الدفع المعلقة</div>
+    <div id="adminRequests" class="muted"></div>
+  </div>
+</aside>
+
+<main class="panel content">
+  <div id="welcome" class="welcome">
+    <div class="muted">WELCOME TO YOUR AI WORKSPACE</div>
+    <h1>فكّر أوسع. <span>أنجز أسرع.</span></h1>
+    <p class="muted">مساعدك الذكي للدراسة والكتابة والترجمة والبرمجة وتحليل الصور.</p>
+  </div>
+
+  <div id="notice" class="notice hidden"></div>
+  <div id="messages" class="messages"></div>
+
+  <div id="visionBox" class="imagebox hidden">
+    <b>تحليل صورة</b>
+    <p class="muted">اختر صورة ثم اكتب ما تريد معرفته عنها. لديك 3 تحليلات مجانية لكل حساب.</p>
+    <input id="imageFile" type="file" accept="image/*">
+    <img id="preview" class="preview hidden">
+    <textarea id="imagePrompt" class="field" placeholder="مثلاً: اشرح ما في الصورة" rows="2"></textarea>
+    <button id="analyze" class="btn primary">تحليل الصورة</button>
+  </div>
+
+  <div id="chatBox" class="composer">
+    <textarea id="prompt" placeholder="اكتب سؤالك هنا..." rows="3"></textarea>
+
+    <div class="row" style="justify-content:space-between;align-items:center;gap:8px;margin-top:9px">
+      <div class="row" style="justify-content:flex-start;align-items:center;gap:7px">
+        <button id="voiceInput" class="btn ghost" type="button" title="إملاء صوتي">🎙️</button>
+        <button id="readLast" class="btn ghost" type="button" title="قراءة آخر رد">🔊</button>
+        <button id="stopRead" class="btn ghost" type="button" title="إيقاف القراءة">⏹</button>
+        <span id="voiceStatus" class="muted"></span>
+      </div>
+      <button id="send" class="btn primary" type="button" title="إرسال">↑</button>
+    </div>
+
+    <div class="muted" style="font-size:12px;margin-top:6px">
+      Enter للإرسال · Shift+Enter لسطر جديد
+    </div>
+  </div>
+</main>
+</section>
+
+<div class="footer">
+  Powered by Professor Almutasem ballh almaslmey
+</div>
+
+<div id="subModal" class="modal hidden">
+  <div class="panel">
+    <div class="row" style="justify-content:space-between">
+      <h2>Professor Plus</h2>
+      <button id="closeSub" class="btn ghost">إغلاق</button>
+    </div>
+    <div class="price">49 جنيهًا / 30 يومًا</div>
+    <p class="muted">حوّل المبلغ عبر فودافون كاش إلى الرقم التالي، ثم أدخل مرجع التحويل لإرسال طلب مراجعة. لن يتم تفعيل الاشتراك إلا بعد مراجعة الدفع يدويًا.</p>
+    <div class="panel">
+      <b>01064240963</b>
+      <button id="copyPhone" class="btn ghost">نسخ الرقم</button>
+    </div>
+    <label class="muted">مرجع التحويل</label>
+    <input id="paymentRef" class="field" placeholder="أدخل مرجع العملية">
+    <button id="submitPayment" class="btn primary" style="width:100%">إرسال طلب الاشتراك</button>
+    <p id="paymentMsg" class="muted"></p>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+
+<script>
+let firebaseReady=false;
+let auth=null;
+let user=null;
+let currentMode='Chat';
+let busy=false;
+let selectedImage=null;
+let quotaLeft=3;
+let currentConversationId=null;
+let conversationSaveTimer=null;
+
+const API_URL='/api';
+
+const modes={
+  Chat:'أجب بوضوح وباللغة التي يستخدمها المستخدم.',
+  Writer:'ساعد في كتابة النص المطلوب بشكل منظم.',
+  Translate:'ترجم النص بدقة.',
+  Study:'تصرف كمدرس مساعد واشرح ببساطة.',
+  Summary:'لخص النص في نقاط واضحة.',
+  Code:'ساعد في البرمجة واشرح الحل.',
+  Vision:'حلل الصورة المرفقة وأجب عن سؤال المستخدم.'
+};
+
+const $=id=>document.getElementById(id);
+
+function closeDrawer(){
+  document.body.classList.remove('drawer-open');
+  const toggle=$('menuToggle');
+  if(toggle)toggle.setAttribute('aria-expanded','false');
+}
+
+function toggleDrawer(){
+  const opened=document.body.classList.toggle('drawer-open');
+  $('menuToggle').setAttribute('aria-expanded',String(opened));
+}
+
+$('menuToggle').onclick=toggleDrawer;
+$('drawerBackdrop').onclick=closeDrawer;
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeDrawer();
+});
+
+function note(t){
+  $('notice').textContent=t;
+  $('notice').classList.remove('hidden');
+}
+
+function add(role,t){
+  let d=document.createElement('div');
+  d.className='msg '+(role==='user'?'user':'ai');
+  d.textContent=t;
+  $('messages').append(d);
+  d.scrollIntoView({behavior:'smooth',block:'end'});
+  return d;
+}
+
+function configMissing(){
+  return !window.TP_FIREBASE_CONFIG ||
+    !window.TP_FIREBASE_CONFIG.apiKey ||
+    window.TP_FIREBASE_CONFIG.apiKey==='YOUR_FIREBASE_API_KEY';
+}
+
+async function initFirebase(){
+  if(configMissing()){
+    $('appView').classList.remove('hidden');
+    note('إعدادات Firebase غير مكتملة. راجع ملف firebase-config.js.');
+    return;
+  }
+
+  try{
+    if(!firebase.apps.length){
+      firebase.initializeApp(window.TP_FIREBASE_CONFIG);
+    }
+
+    auth=firebase.auth();
+    firebaseReady=true;
+
+    auth.onAuthStateChanged(async u=>{
+      user=u;
+
+      if(u){
+        $('appView').classList.remove('hidden');
+        $('userEmail').textContent=u.email||'حسابك';
+
+        try{
+          await api('syncUserProfile');
+        }catch(e){
+          console.warn('Profile sync:',e.message);
+        }
+
+        await refreshInfo();
+        await loadConversations();
+      }else{
+        window.location.replace('/login/');
+      }
+    });
+  }catch(e){
+    console.error('Firebase initialization:',e);
+    $('appView').classList.remove('hidden');
+    note('تعذر تهيئة Firebase: '+e.message);
+  }
+}
+
+function authErrorMessage(e){
+  const messages={
+    'auth/provider-already-linked':'طريقة الدخول دي مرتبطة بالحساب بالفعل.',
+    'auth/account-exists-with-different-credential':'البريد ده مرتبط بطريقة دخول أخرى. ادخل بالطريقة القديمة أولاً ثم اربط Facebook من داخل حسابك.',
+    'auth/popup-closed-by-user':'تم إغلاق نافذة تسجيل الدخول قبل اكتمال العملية.',
+    'auth/operation-not-allowed':'طريقة الدخول دي غير مفعّلة في إعدادات Firebase.',
+    'auth/unauthorized-domain':'الدومين الحالي غير مضاف إلى Authorized domains في Firebase.'
+  };
+
+  return messages[e&&e.code]||((e&&e.message)||'حدث خطأ غير متوقع. حاول مرة أخرى.');
+}
+
+async function linkFacebookAccount(){
+  if(!auth||!auth.currentUser){
+    return $('facebookMsg').textContent='سجّل الدخول إلى حسابك الحالي أولاً.';
+  }
+
+  try{
+    const provider=new firebase.auth.FacebookAuthProvider();
+    provider.addScope('email');
+
+    await auth.currentUser.linkWithPopup(provider);
+    await auth.currentUser.reload();
+
+    user=auth.currentUser;
+
+    $('facebookMsg').textContent='تم ربط Facebook بنفس حسابك الحالي بنجاح.';
+    $('userEmail').textContent=user.email||'حسابك';
+
+    try{
+      await api('syncUserProfile');
+    }catch(e){
+      console.warn('Profile sync:',e.message);
+    }
+  }catch(e){
+    if(e.code==='auth/credential-already-in-use'){
+      $('facebookMsg').textContent='حساب Facebook ده مرتبط بحساب آخر بالفعل. سجّل الدخول للحساب المرتبط أولاً؛ لا يمكن دمج الحسابين تلقائياً.';
+    }else{
+      $('facebookMsg').textContent=authErrorMessage(e);
+    }
+  }
+}
+
+async function api(action,payload={}){
+  if(!user){
+    throw Error('سجّل الدخول أولاً');
+  }
+
+  let token=await user.getIdToken(true);
+
+  let r=await fetch(API_URL,{
+    method:'POST',
+    headers:{
+      'Content-Type':'text/plain;charset=utf-8'
+    },
+    body:JSON.stringify({
+      action,
+      token,
+      ...payload
+    })
+  });
+
+  let d=await r.json();
+
+  if(!r.ok||d.error||d.success===false){
+    throw Error(d.error||d.message||'تعذر الاتصال بالخادم');
+  }
+
+  return d;
+}
+
+async function refreshInfo(){
+  try{
+    let d=await api('subscriptionInfo');
+
+    quotaLeft=d.freeImagesLeft??3;
+
+    $('quota').textContent=d.isPlus
+      ?'اشتراك Plus فعّال حتى '+(d.expiresAt||'')
+      :`متبقي ${quotaLeft} من 3 تحليلات صور مجانية`;
+
+    $('planText').textContent=d.isPlus
+      ?'Professor Plus'
+      :'الخطة المجانية';
+
+    try{
+      let a=await api('adminListRequests');
+      $('adminToggle').classList.remove('hidden');
+      window.pendingAdmin=a.requests||[];
+    }catch(_){
+      $('adminToggle').classList.add('hidden');
+    }
+  }catch(e){
+    $('quota').textContent='تعذر تحميل رصيد الصور';
+    console.warn(e);
+  }
+}
+
+$('logout').onclick=async()=>{
+  if(!auth||!auth.currentUser)return;
+
+  const button=$('logout');
+  button.disabled=true;
+  button.textContent='جارٍ تسجيل الخروج...';
+
+  try{
+    await auth.signOut();
+    window.location.replace('/login/');
+  }catch(e){
+    button.disabled=false;
+    button.textContent='🚪 تسجيل الخروج';
+    note('تعذر تسجيل الخروج: '+(e.message||'حاول مرة أخرى.'));
+  }
+};
+
+$('adminToggle').onclick=async()=>{
+  let box=$('adminPanel');
+  box.classList.toggle('hidden');
+
+  if(box.classList.contains('hidden'))return;
+
+  const requestsHost=$('adminRequests');
+  const usersHost=$('adminPlusUsers');
+
+  requestsHost.textContent='جارٍ تحميل الطلبات...';
+  usersHost.textContent='جارٍ تحميل المشتركين...';
+
+  try{
+    const [requestsData,usersData]=await Promise.all([
+      api('adminListRequests'),
+      api('adminListPlusUsers')
+    ]);
+
+    requestsHost.innerHTML='';
+
+    (requestsData.requests||[]).forEach(q=>{
+      let row=document.createElement('div');
+      row.style.cssText='border-top:1px solid #343b5e;padding:9px 0';
+
+      let info=document.createElement('div');
+      info.textContent=(q.email||q.phoneNumber||'حساب بدون بريد')+
+        ' | '+q.reference+' | '+q.amount+' جنيه';
+
+      let b=document.createElement('button');
+      b.className='btn primary';
+      b.textContent='تأكيد الدفع وتفعيل 30 يومًا';
+
+      b.onclick=async()=>{
+        if(!confirm('هل تحققت بنفسك من وصول مبلغ 49 جنيهًا؟'))return;
+
+        try{
+          await api('adminApproveRequest',{requestId:q.id});
+   تحميل المحادثات...
 </div>
 </div>
 
