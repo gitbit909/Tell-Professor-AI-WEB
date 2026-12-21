@@ -176,8 +176,18 @@ button{cursor:pointer}
         <b>محادثاتي</b>
         <button id="newChat" class="btn ghost" type="button">＋ جديدة</button>
       </div>
-      <div id="conversationList" class="muted" style="margin-top:8px;display:flex;flex-direction:column;gap:7px">جارٍ تحميل المحادثات...</div>
-    </div>
+   
+<button id="toggleConversations" class="btn ghost" type="button"
+  aria-expanded="false"
+  style="width:100%;margin-top:8px;text-align:right">
+  ☰ إظهار المحادثات
+</button>
+
+<div id="conversationList" class="muted"
+  style="margin-top:8px;display:none;flex-direction:column;gap:7px">
+  جارٍ تحميل المحادثات...
+</div>
+</div>
 
     <div id="adminPanel" class="hidden" style="margin-top:10px">
       <div class="muted" style="margin-top:14px">المشتركون في Professor Plus</div>
