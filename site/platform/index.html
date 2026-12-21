@@ -118,14 +118,22 @@ button{cursor:pointer}
   .composer{position:sticky;bottom:0;margin-top:auto;padding:10px 0 max(10px,env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(8,10,22,0),#080a16 18%)}
   .composer textarea{min-height:58px;max-height:180px;resize:vertical;border-radius:20px;padding:14px}
   .side#appSidebar{position:fixed;z-index:42;top:0;bottom:0;right:0;width:min(86vw,340px);max-height:100dvh;overflow-y:auto;margin:0;border-radius:0 0 0 18px;padding:18px 14px;background:#101426;border:1px solid var(--line);box-shadow:-18px 0 45px #0008;display:flex;flex-direction:column;gap:9px;transform:translateX(110%);visibility:hidden;transition:transform .24s ease,visibility .24s ease}
-  body.drawer-open .side#appSidebar{transform:translateX(0);visibility:visible}
-  .drawerBackdrop{display:block;position:fixed;inset:0;z-index:40;background:#0009;opacity:0;visibility:hidden;transition:opacity .24s ease,visibility .24s ease}
-  body.drawer-open .drawerBackdrop{opacity:1;visibility:visible}
-  .side .tool{text-align:right;padding:12px 14px;font-size:14px}
-  .side > .panel{width:100%;padding:14px}
-  .side .historyItem{min-width:0}
-  .side .historyItem button{min-width:0}
-  .footer{margin:10px 0 4px;padding-bottom:env(safe-area-inset-bottom)}
+  body.drawer-open .side#appSidebar{
+  position:relative;
+  width:100%;
+  max-height:none;
+  overflow:visible;
+  margin:0;
+  border-radius:14px;
+  padding:10px;
+  background:#101426;
+  border:1px solid var(--line);
+  box-shadow:none;
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  transform:none;
+  visibility:visible;
 }
 @media(min-width:761px){
   .drawerBackdrop{display:none!important}
