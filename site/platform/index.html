@@ -1060,21 +1060,25 @@ $('submitPayment').onclick=async()=>{
 
 $('linkFacebook').onclick=linkFacebookAccount;
 
-const conversationsButton = document.getElementById('toggleConversations');
-const conversationsBox = document.getElementById('conversationList');
+const conversationsButton = $('toggleConversations');
+const conversationsBox = $('conversationList');
+const newConversationButton = $('newConversationBtn');
 
-if (conversationsButton && conversationsBox) {
-  conversationsButton.addEventListener('click', function () {
+if (conversationsButton && conversationsBox && newConversationButton) {
+  conversationsButton.onclick = () => {
     const willShow = getComputedStyle(conversationsBox).display === 'none';
 
     conversationsBox.style.display = willShow ? 'flex' : 'none';
+    newConversationButton.style.display = willShow ? 'block' : 'none';
 
     conversationsButton.textContent = willShow
       ? '☰ إخفاء المحادثات'
       : '☰ إظهار المحادثات';
 
     conversationsButton.setAttribute('aria-expanded', String(willShow));
-  });
+  };
+
+  newConversationButton.onclick = () => $('newChat').click();
 }
 
 window.addEventListener('load',()=>{
