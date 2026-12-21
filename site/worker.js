@@ -313,10 +313,16 @@ export default {
       return privacyResponse();
     }
 
-  // ElevenLabs Voice API
+
+// ElevenLabs Voice API
+if (path === "/api/voice-session") {
+  return handleVoiceSession(request, env);
+}
+
 if (path === "/api/tts") {
   return handleTTS(request, env);
 }
+
 
 // AI API
 if (path === "/api" || path.startsWith("/api/")) {
