@@ -208,25 +208,23 @@ button{cursor:pointer}
   </div>
 
 
+
 <div id="chatBox" class="composer">
   <textarea id="prompt" placeholder="اكتب سؤالك هنا..."></textarea>
+  <div class="row" style="justify-content:space-between;margin-top:9px;gap:8px">
+    <span class="muted">Enter للإرسال · Shift+Enter لسطر جديد</span>
+    <div class="row">
+      <button id="voiceInput" class="btn ghost" type="button" title="إملاء صوتي">🎙️</button>
+      <button id="send" class="btn primary">إرسال ↑</button>
+    </div>
 
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:9px;gap:8px">
-    <button id="voiceInput" class="btn ghost" type="button" title="إملاء صوتي">🎙️</button>
-
-    <div style="display:flex;align-items:center;gap:8px">
-      <span class="muted">Enter للإرسال · Shift+Enter لسطر جديد</span>
+    <div class="row" style="justify-content:flex-start;margin-top:7px">
+      <button id="readLast" class="btn ghost" type="button">🔊 قراءة آخر رد</button>
+      <button id="stopRead" class="btn ghost" type="button">⏹ إيقاف</button>
       <span id="voiceStatus" class="muted"></span>
-      <button id="readLast" class="btn ghost" type="button" title="قراءة آخر رد">🔊</button>
-      <button id="send" class="btn primary" type="button">↑</button>
     </div>
   </div>
 </div>
-
-
-</div>
-</main>
-</section>
 
 <div class="footer">*Powered by Professor *Almutasem ballh almaslmey</div>
 </div>
