@@ -242,9 +242,13 @@ export default {
       return privacyResponse();
     }
 
-    // AI API
-    if (path === "/api" || path.startsWith("/api/")) {
-      return handleApi(request);
+  // ElevenLabs Voice API
+if (path === "/api/tts") {
+  return handleTTS(request, env);
+}
+
+// AI API
+if (path === "/api" || path.startsWith("/api/")) {
     }
 
     // Website assets must be available
