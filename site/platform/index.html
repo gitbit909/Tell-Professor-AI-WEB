@@ -1433,6 +1433,101 @@ $('stopRead').onclick = () => {
 
 
 
+let tpVoiceConversation = null;
+
+$('openVoiceTP').onclick = () => {
+  closeDrawer();
+
+  $('welcome').classList.add('hidden');
+  $('visionBox').classList.add('hidden');
+  $('chatBox').classList.add('hidden');
+  $('voiceTPBox').classList.remove('hidden');
+
+  document.querySelectorAll('[data-mode]').forEach(x =>
+    x.classList.remove('active')
+  );
+};
+
+$('startVoiceTP').onclick = async () => {
+  const status = $('voiceTPStatus');
+  const start = $('startVoiceTP');
+  const end = $('endVoiceTP');
+
+  if (!user) {
+    status.textContent = 'سجّل الدخول أولاً.';
+    return;
+  }
+
+  start.disabled = true;
+  status.textContent = 'جارٍ الاتصال بـ TP...';
+
+  try {
+    const token = await user.getIdToken(true);
+
+    const response = await fetch('/api/voice-session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success || !data.signedUrl) {
+      throw new Error(data.error || 'تعذر الاتصال بالخادم.');
+    }
+
+    const { Conversation } = await import(
+      'https://esm.sh/@elevenlabs/client'
+    );
+
+    tpVoiceConversation = await Conversation.startSession({
+      signedUrl: data.signedUrl,
+
+      onConnect: () => {
+        status.textContent = '🟢 متصل — اتكلم مع TP الآن.';
+        start.disabled = true;
+        end.disabled = false;
+      },
+
+      onDisconnect: () => {
+        status.textContent = 'انتهت المكالمة.';
+        start.disabled = false;
+        end.disabled = true;
+        tpVoiceConversation = null;
+      },
+
+      onError: (error) => {
+        status.textContent = 'خطأ في المكالمة: ' + String(error);
+      },
+
+      onMessage: (message) => {
+        console.log('TP Voice:', message);
+      }
+    });
+
+  } catch (error) {
+    status.textContent = 'تعذر بدء المكالمة: ' + error.message;
+    start.disabled = false;
+    end.disabled = true;
+    tpVoiceConversation = null;
+  }
+};
+
+$('endVoiceTP').onclick = async () => {
+  if (tpVoiceConversation) {
+    try {
+      await tpVoiceConversation.endSession();
+    } catch (error) {
+      console.warn('End call:', error);
+    }
+  }
+
+  tpVoiceConversation = null;
+  $('voiceTPStatus').textContent = 'تم إنهاء المكالمة.';
+  $('startVoiceTP').disabled = false;
+  $('endVoiceTP').disabled = true;
+};
+
 
 $('send').onclick=sendChat;
 
