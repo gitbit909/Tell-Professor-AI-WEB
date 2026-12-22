@@ -278,6 +278,15 @@ const voiceResponse = await fetch(
 
     const voiceData = await voiceResponse.json();
 
+console.log("ElevenLabs status:", voiceResponse.status);
+console.log("ElevenLabs response:", JSON.stringify({
+  detail: voiceData.detail,
+  message: voiceData.message,
+  status: voiceData.status,
+  code: voiceData.code,
+  hasSignedUrl: !!voiceData.signed_url
+}));
+
     if (!voiceResponse.ok || !voiceData.signed_url) {
       return jsonResponse({
         success: false,
