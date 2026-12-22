@@ -266,15 +266,15 @@ async function handleVoiceSession(request, env) {
 
     const agentId = 'agent_6001madaf414fzd8wavst2c0940e';
 
-    const voiceResponse = await fetch(
-    https://api.elevenlabs.io/v1/convai/conversation/get-signed-url?agent_id=${agentId}`,
-      {
-        method: 'GET',
-        headers: {
-          'xi-api-key': env.ELEVENLABS_API_KEY
-        }
-      }
-    );
+const voiceResponse = await fetch(
+  `https://api.elevenlabs.io/v1/convai/conversation/get-signed-url?agent_id=${agentId}`,
+  {
+    method: 'GET',
+    headers: {
+      'xi-api-key': env.ELEVENLABS_API_KEY
+    }
+  }
+);
 
     const voiceData = await voiceResponse.json();
 
