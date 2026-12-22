@@ -1459,6 +1459,7 @@ $('startVoiceTP').onclick = async () => {
   }
 
   start.disabled = true;
+  end.disabled = true;
   status.textContent = 'جارٍ الاتصال بـ TP...';
 
   try {
@@ -1471,7 +1472,15 @@ $('startVoiceTP').onclick = async () => {
     });
 
     const data = await response.json();
-throw new Error(data.error || 'تعذر الاتصال بالخادم.');
+
+    if (!response.ok || !data.success || !data.signedUrl) {
+      throw new Error(
+        (data.error || 'تعذر الاتصال بالخادم.') +
+        (data.details
+          ? ' | التفاصيل: ' + JSON.stringify(data.details)
+          : '')
+      );
+    }
 
     const { Conversation } = await import(
       'https://esm.sh/@elevenlabs/client'
@@ -1495,6 +1504,7 @@ throw new Error(data.error || 'تعذر الاتصال بالخادم.');
 
       onError: (error) => {
         status.textContent = 'خطأ في المكالمة: ' + String(error);
+        console.error('TP Voice Error:', error);
       },
 
       onMessage: (message) => {
@@ -1503,7 +1513,11 @@ throw new Error(data.error || 'تعذر الاتصال بالخادم.');
     });
 
   } catch (error) {
-    status.textContent = 'تعذر بدء المكالمة: ' + error.message;
+    console.error('TP Voice Start Error:', error);
+
+    status.textContent = 'تعذر بدء المكالمة: ' + 
+      String(error.message || error);
+
     start.disabled = false;
     end.disabled = true;
     tpVoiceConversation = null;
