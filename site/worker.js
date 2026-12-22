@@ -2,6 +2,10 @@
 const GAS_URL =
   "https://script.google.com/macros/s/AKfycbwuDCbmbU39gnFZ2iP_bCY-Tg96DqN9Ql4srfEcQmwUrp_Ex5tbvvORMVuYfYavH0Hz2g/exec";
 
+const FIREBASE_API_KEY =
+  "AIzaSyAypiY9rE3YIgsiZcAdZTkmESZbH_xejI8";
+
+const GEMINI_LIVE_MODEL = "gemini-live-1";
 const MAX_BODY_SIZE = 8 * 1024 * 1024;
 
 const SECURITY_HEADERS = {
@@ -19,6 +23,26 @@ function jsonResponse(data, status = 200) {
     }
   });
 }
+
+async function readJson(request) {
+  const length = Number(request.headers.get("content-length") || 0);
+
+  if (length > MAX_BODY_SIZE) {
+    throw new Error("حجم الطلب أكبر من الحد المسموح.");
+  }
+
+  const raw = await request.text();
+
+  if (new TextEncoder().encode(raw).byteLength > MAX_BODY_SIZE) {
+    throw new Error("حجم الطلب أكبر من الحد المسموح.");
+  }
+
+  return JSON.parse(raw);
+}
+
+/* ================================
+   PRIVACY POLICY
+================================ */
 
 function privacyResponse() {
   const html = `<!DOCTYPE html>
@@ -48,27 +72,35 @@ section {
 </head>
 <body>
 <h1>Tell Professor AI - Privacy Policy</h1>
-<p>Last updated: December 10, 2026</p>
+<p>Last updated: December 22, 2026</p>
+
 <section>
 <h2>1. Information We Process</h2>
 <p>The app may process your email address and authentication information through Firebase Authentication.</p>
 </section>
+
 <section>
 <h2>2. AI Features</h2>
 <p>Messages and images submitted through AI features may be sent to Google Gemini to generate answers or analyze images.</p>
+<p>Voice conversations may send audio to Google Gemini Live API.</p>
+<p>Text submitted for speech generation may be sent to Fish Audio.</p>
 </section>
+
 <section>
 <h2>3. Third-Party Services</h2>
-<p>Tell Professor AI uses Firebase and Google Gemini. These services may process information according to their own privacy policies and terms.</p>
+<p>Tell Professor AI uses Firebase, Google Gemini and Fish Audio. These services may process information according to their own privacy policies and terms.</p>
 </section>
+
 <section>
 <h2>4. Data Storage and Retention</h2>
-<p>How information is stored and how long it is retained may depend on the configuration and policies of the third-party services. We cannot currently guarantee that submitted messages or images are never stored.</p>
+<p>How information is stored and how long it is retained may depend on the configuration and policies of third-party services. We cannot currently guarantee that submitted messages or audio are never stored.</p>
 </section>
+
 <section>
 <h2>5. Sensitive Information</h2>
 <p>Please do not submit passwords, financial information, or other sensitive personal information through the app.</p>
 </section>
+
 <section>
 <h2>6. Privacy Questions</h2>
 <p>For privacy questions, please use the app's available support channel.</p>
@@ -86,6 +118,11 @@ section {
   });
 }
 
+/* ================================
+   MAIN AI API
+   Google Apps Script
+================================ */
+
 async function handleApi(request) {
   if (request.method !== "POST") {
     return jsonResponse({
@@ -95,21 +132,9 @@ async function handleApi(request) {
   }
 
   try {
-    const contentLength = Number(
-      request.headers.get("content-length") || 0
-    );
-
-    if (contentLength > MAX_BODY_SIZE) {
-      return jsonResponse({
-        success: false,
-        error: "حجم الطلب أكبر من الحد المسموح."
-      }, 413);
-    }
-
     const body = await request.text();
-    const bodySize = new TextEncoder().encode(body).byteLength;
 
-    if (bodySize > MAX_BODY_SIZE) {
+    if (new TextEncoder().encode(body).byteLength > MAX_BODY_SIZE) {
       return jsonResponse({
         success: false,
         error: "حجم الطلب أكبر من الحد المسموح."
@@ -126,6 +151,7 @@ async function handleApi(request) {
     });
 
     const result = await upstream.text();
+
     let data;
 
     try {
@@ -134,9 +160,7 @@ async function handleApi(request) {
       return jsonResponse({
         success: false,
         error: "Google Apps Script returned HTML instead of JSON.",
-        upstreamStatus: upstream.status,
-        contentType:
-          upstream.headers.get("content-type") || "unknown"
+        upstreamStatus: upstream.status
       }, 502);
     }
 
@@ -154,159 +178,259 @@ async function handleApi(request) {
   }
 }
 
-async function handleTTS(request, env) {
-  if (request.method !== 'POST') {
-    return jsonResponse({ success: false, error: 'Method not allowed' }, 405);
-  }
+/* ================================
+   FISH AUDIO TTS
+   قراءة الردود بصوت Fish Audio
+================================ */
 
-  if (!env || !env.ELEVENLABS_API_KEY) {
+async function handleTTS(request, env) {
+  if (request.method !== "POST") {
     return jsonResponse({
       success: false,
-      error: 'مفتاح ElevenLabs غير موجود في إعدادات Worker.'
+      error: "Method not allowed"
+    }, 405);
+  }
+
+  if (!env || !env.FISH_AUDIO_API_KEY) {
+    return jsonResponse({
+      success: false,
+      error: "مفتاح Fish Audio غير موجود في إعدادات Cloudflare."
     }, 500);
   }
 
   try {
-    const body = await request.json();
-    const text = String(body.text || '').trim();
+    const body = await readJson(request);
+    const text = String(body.text || "").trim();
 
     if (!text) {
-      return jsonResponse({ success: false, error: 'النص فارغ.' }, 400);
+      return jsonResponse({
+        success: false,
+        error: "النص فارغ."
+      }, 400);
     }
 
     if (text.length > 5000) {
-      return jsonResponse({ success: false, error: 'النص طويل جدًا.' }, 400);
+      return jsonResponse({
+        success: false,
+        error: "النص طويل جدًا."
+      }, 400);
     }
 
-const voiceId = 'B3AAZKe2jJpp3ZIBgjym';
+    const ttsBody = {
+      text,
+      format: "mp3"
+    };
+
+    // اختياري: استخدام صوتك المحدد في Fish Audio
+    if (env.FISH_AUDIO_VOICE_ID) {
+      ttsBody.reference_id = env.FISH_AUDIO_VOICE_ID;
+    }
+
+    const fishModel = env.FISH_AUDIO_MODEL || "s3-pro-free";
 
     const response = await fetch(
-      `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`,
+      "https://api.fish.audio/v1/tts",
       {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'xi-api-key': env.ELEVENLABS_API_KEY,
-          'Content-Type': 'application/json',
-          'Accept': 'audio/mpeg'
+          "Authorization": `Bearer ${env.FISH_AUDIO_API_KEY}`,
+          "Content-Type": "application/json",
+          "model": fishModel
         },
-        body: JSON.stringify({
-          text,
-          model_id: 'eleven_multilingual_v2',
-          voice_settings: {
-            stability: 0.45,
-            similarity_boost: 0.8,
-            style: 0.15,
-            use_speaker_boost: true
-          }
-        })
+        body: JSON.stringify(ttsBody)
       }
     );
 
     if (!response.ok) {
-      const errorText = await response.text();
+      const details = await response.text();
+
       return jsonResponse({
         success: false,
-        error: 'ElevenLabs لم يتمكن من إنشاء الصوت.',
-        details: errorText.slice(0, 500)
+        error: "Fish Audio لم يتمكن من إنشاء الصوت.",
+        details: details.slice(0, 500)
       }, 502);
     }
 
     return new Response(response.body, {
       status: 200,
       headers: {
-        'Content-Type': 'audio/mpeg',
-        'Cache-Control': 'no-store',
-        'X-Content-Type-Options': 'nosniff'
+        ...SECURITY_HEADERS,
+        "Content-Type":
+          response.headers.get("content-type") || "audio/mpeg",
+        "Cache-Control": "no-store"
       }
     });
 
   } catch (error) {
     return jsonResponse({
       success: false,
-      error: 'حدث خطأ في تشغيل الصوت: ' + String(error.message || error)
+      error: "حدث خطأ في تشغيل صوت Fish Audio: " +
+        String(error.message || error)
     }, 500);
   }
 }
 
-async function handleVoiceSession(request, env) {
-  if (request.method !== 'POST') {
-    return jsonResponse({ success: false, error: 'Method not allowed' }, 405);
+/* ================================
+   FIREBASE AUTH CHECK
+================================ */
+
+async function verifyFirebaseToken(token) {
+  if (!token) {
+    return false;
   }
 
-  if (!env || !env.ELEVENLABS_API_KEY) {
+  const response = await fetch(
+    `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${FIREBASE_API_KEY}`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        idToken: token
+      })
+    }
+  );
+
+  if (!response.ok) {
+    return false;
+  }
+
+  const data = await response.json();
+
+  return !!(
+    data &&
+    Array.isArray(data.users) &&
+    data.users.length > 0
+  );
+}
+
+/* ================================
+   GEMINI LIVE SESSION
+   محادثة صوتية مباشرة
+================================ */
+
+async function handleVoiceSession(request, env) {
+  if (request.method !== "POST") {
     return jsonResponse({
       success: false,
-      error: 'مفتاح ElevenLabs غير موجود في إعدادات Cloudflare.'
+      error: "Method not allowed"
+    }, 405);
+  }
+
+  if (!env || !env.GEMINI_API_KEY) {
+    return jsonResponse({
+      success: false,
+      error: "مفتاح Gemini غير موجود في إعدادات Cloudflare."
     }, 500);
   }
 
   try {
-    const body = await request.json();
-    const token = String(body.token || '').trim();
+    const body = await readJson(request);
+    const firebaseToken = String(body.token || "").trim();
 
-    if (!token) {
-      return jsonResponse({ success: false, error: 'يجب تسجيل الدخول أولاً.' }, 401);
+    if (!firebaseToken) {
+      return jsonResponse({
+        success: false,
+        error: "يجب تسجيل الدخول أولاً."
+      }, 401);
     }
 
-    // التحقق من أن المستخدم مسجل الدخول فعلًا عبر Firebase
-    const firebaseKey = 'AIzaSyAypiY9rE3YIgsiZcAdZTkmESZbH_xejI8';
+    const isAuthenticated =
+      await verifyFirebaseToken(firebaseToken);
 
-    const authResponse = await fetch(
-      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${firebaseKey}`,
+    if (!isAuthenticated) {
+      return jsonResponse({
+        success: false,
+        error: "انتهت جلسة الدخول. سجّل الدخول مجددًا."
+      }, 401);
+    }
+
+    const now = Date.now();
+
+    const expireTime = new Date(
+      now + 30 * 60 * 1000
+    ).toISOString();
+
+    const newSessionExpireTime = new Date(
+      now + 60 * 1000
+    ).toISOString();
+
+    // إنشاء رمز مؤقت لجلسة Gemini Live
+    const tokenResponse = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/auth_tokens",
       {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ idToken: token })
+        method: "POST",
+        headers: {
+          "x-goog-api-key": env.GEMINI_API_KEY,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          uses: 1,
+          expireTime,
+          newSessionExpireTime,
+
+          bidiGenerateContentSetup: {
+            model: `models/${GEMINI_LIVE_MODEL}`,
+
+            generationConfig: {
+              responseModalities: ["AUDIO"]
+            }
+          }
+        })
       }
     );
 
-    if (!authResponse.ok) {
-      return jsonResponse({ success: false, error: 'انتهت جلسة الدخول. سجّل الدخول مجددًا.' }, 401);
-    }
+    const tokenData = await tokenResponse.json();
 
-const agentId = 'agent_1101maekekehe5wa6bkx44q42a8r';
+    if (!tokenResponse.ok || !tokenData.name) {
+      console.error(
+        "Gemini token error:",
+        JSON.stringify(tokenData)
+      );
 
-const voiceResponse = await fetch(
-  `https://api.elevenlabs.io/v1/convai/conversation/get-signed-url?agent_id=${agentId}`,
-  {
-    method: 'GET',
-    headers: {
-      'xi-api-key': env.ELEVENLABS_API_KEY
-    }
-  }
-);
-
-    const voiceData = await voiceResponse.json();
-
-console.log("ElevenLabs status:", voiceResponse.status);
-console.log("ElevenLabs response:", JSON.stringify({
-  detail: voiceData.detail,
-  message: voiceData.message,
-  status: voiceData.status,
-  code: voiceData.code,
-  hasSignedUrl: !!voiceData.signed_url
-}));
-
-    if (!voiceResponse.ok || !voiceData.signed_url) {
       return jsonResponse({
         success: false,
-        error: 'تعذر إنشاء جلسة TP الصوتية.',
-        details: voiceData.detail || voiceData.message || ''
+        error: "تعذر إنشاء جلسة Gemini Live.",
+        details:
+          tokenData.error?.message ||
+          tokenData.message ||
+          "Gemini authentication failed."
       }, 502);
     }
 
+    const ephemeralToken = tokenData.name;
+
+    const websocketUrl =
+      "wss://generativelanguage.googleapis.com/ws/" +
+      "google.ai.generativelanguage.v1beta.GenerativeService." +
+      "BidiGenerateContentConstrained?access_token=" +
+      encodeURIComponent(ephemeralToken);
+
     return jsonResponse({
       success: true,
-      signedUrl: voiceData.signed_url
+      provider: "gemini-live",
+      model: GEMINI_LIVE_MODEL,
+      token: ephemeralToken,
+      ephemeralToken,
+      websocketUrl,
+      expiresAt: expireTime
     });
 
   } catch (error) {
+    console.error("Gemini Live error:", error);
+
     return jsonResponse({
       success: false,
-      error: 'حدث خطأ في تجهيز المكالمة: ' + String(error.message || error)
+      error: "حدث خطأ في تجهيز مكالمة Gemini Live: " +
+        String(error.message || error)
     }, 500);
   }
 }
+
+/* ================================
+   MAIN WORKER
+================================ */
 
 export default {
   async fetch(request, env) {
@@ -322,30 +446,33 @@ export default {
       return privacyResponse();
     }
 
-
-// ElevenLabs Voice API
-if (path === "/api/voice-session") {
-  return handleVoiceSession(request, env);
-}
-
-if (path === "/api/tts") {
-  return handleTTS(request, env);
-}
-
-// AI API
-if (path === "/api" || path.startsWith("/api/")) {
-  return handleApi(request);
-}
-
-    // Website assets must be available
-    if (!env || !env.ASSETS) {
-      return new Response("Website assets binding is missing.", {
-        status: 500,
-        headers: SECURITY_HEADERS
-      });
+    // Fish Audio: قراءة الردود
+    if (path === "/api/tts") {
+      return handleTTS(request, env);
     }
 
-    // Explicitly serve the homepage
+    // Gemini Live: إنشاء جلسة محادثة مباشرة
+    if (path === "/api/voice-session") {
+      return handleVoiceSession(request, env);
+    }
+
+    // Main AI API
+    if (path === "/api" || path.startsWith("/api/")) {
+      return handleApi(request);
+    }
+
+    // Website assets
+    if (!env || !env.ASSETS) {
+      return new Response(
+        "Website assets binding is missing.",
+        {
+          status: 500,
+          headers: SECURITY_HEADERS
+        }
+      );
+    }
+
+    // Homepage
     if (path === "/" || path === "/index.html") {
       const homeUrl = new URL("/index.html", url);
 
@@ -354,15 +481,18 @@ if (path === "/api" || path.startsWith("/api/")) {
       );
     }
 
-    // Serve requested files first
+    // Other assets
     const assetResponse = await env.ASSETS.fetch(request);
 
     if (assetResponse.status !== 404) {
       return assetResponse;
     }
 
-    // SPA fallback for application routes
-    if (request.method === "GET" || request.method === "HEAD") {
+    // SPA fallback
+    if (
+      request.method === "GET" ||
+      request.method === "HEAD"
+    ) {
       const homeUrl = new URL("/index.html", url);
 
       return env.ASSETS.fetch(
