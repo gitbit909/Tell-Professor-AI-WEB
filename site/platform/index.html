@@ -1481,7 +1481,15 @@ $('startVoiceTP').onclick = async () => {
           : '')
       );
     }
+if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+  throw new Error('المتصفح لا يدعم تشغيل الميكروفون.');
+}
 
+const micStream = await navigator.mediaDevices.getUserMedia({
+  audio: true
+});
+
+micStream.getTracks().forEach(track => track.stop());
     const { Conversation } = await import(
       'https://esm.sh/@elevenlabs/client'
     );
