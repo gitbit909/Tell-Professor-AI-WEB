@@ -1546,11 +1546,12 @@ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
     x.classList.toggle('active',x===b)
   );
 
-  let vision=currentMode==='Vision';
+let vision=currentMode==='Vision';
 
-  $('visionBox').classList.toggle('hidden',!vision);
-  $('chatBox').classList.toggle('hidden',vision);
-  $('welcome').classList.toggle('hidden',vision);
+$('voiceTPBox').classList.add('hidden');
+$('visionBox').classList.toggle('hidden',!vision);
+$('chatBox').classList.toggle('hidden',vision);
+$('welcome').classList.toggle('hidden',vision);
 
   $('prompt').placeholder='اكتب سؤالك في '+b.textContent.trim();
 });
