@@ -1471,10 +1471,7 @@ $('startVoiceTP').onclick = async () => {
     });
 
     const data = await response.json();
-
-    if (!response.ok || !data.success || !data.signedUrl) {
-      throw new Error(data.error || 'تعذر الاتصال بالخادم.');
-    }
+throw new Error(data.error || 'تعذر الاتصال بالخادم.');
 
     const { Conversation } = await import(
       'https://esm.sh/@elevenlabs/client'
