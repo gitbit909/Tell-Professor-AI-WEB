@@ -1462,26 +1462,7 @@ $('startVoiceTP').onclick = async () => {
   end.disabled = true;
   status.textContent = 'جارٍ الاتصال بـ TP...';
 
-  try {
-    const token = await user.getIdToken(true);
-
-    const response = await fetch('/api/voice-session', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok || !data.success || !data.signedUrl) {
-      throw new Error(
-        (data.error || 'تعذر الاتصال بالخادم.') +
-        (data.details
-          ? ' | التفاصيل: ' + JSON.stringify(data.details)
-          : '')
-      );
-    }
-if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
   throw new Error('المتصفح لا يدعم تشغيل الميكروفون.');
 }
 
