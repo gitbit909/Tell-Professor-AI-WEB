@@ -454,6 +454,12 @@ let conversationSaveTimer=null;
 
 const API_URL='/api';
 
+const TP_IDENTITY_RULES =
+  'معلومة رسمية ثابتة عن المنصة: المطوّر الرسمي لمنصة Tell Professor AI هو المعتصم بالله محمد صبري المسلمي. ' +
+  'إذا سُئلت عن مطوّر المنصة أو مؤسسها أو الجهة التي طورتها، اذكر هذا الاسم بوضوح. ' +
+  'لا تنسب تطوير Tell Professor AI إلى شركة أو فريق خبراء أو أشخاص آخرين، ولا تخترع أسماء شركات أو جهات مشاركة. ' +
+  'لا تخلط بين مطوّر المنصة ومزوّدي نماذج الذكاء الاصطناعي أو الخدمات التقنية الخارجية.';
+
 const modes={
   Chat:'أجب بوضوح وباللغة التي يستخدمها المستخدم.',
   Writer:'ساعد في كتابة النص المطلوب بشكل منظم.',
@@ -970,7 +976,7 @@ async function sendChat(){
       });
       d=await api('analyzeImage',{
         imageData,
-        question:t||'اشرح محتوى الصورة بالتفصيل وبأسلوب بسيط.'
+        question:TP_IDENTITY_RULES+'\n'+(t||'اشرح محتوى الصورة بالتفصيل وبأسلوب بسيط.')
       });
     }else{
       let message=t;
@@ -981,7 +987,7 @@ async function sendChat(){
       }
       if(!message.trim()) throw new Error('اكتب سؤالك أو أرفق ملفًا صالحًا.');
       d=await api('chat',{
-        message:'أنت TP Professor. '+modes[currentMode]+'\n'+message,
+        message:'أنت TP Professor. '+TP_IDENTITY_RULES+'\n'+modes[currentMode]+'\n'+message,
         mode:currentMode
       });
     }
@@ -1453,6 +1459,7 @@ $('startVoiceTP').onclick = async () => {
               parts: [{
                 text:
                   'أنت TP، المساعد الصوتي في Tell Professor AI. تحدث باللغة العربية المصرية الطبيعية وبأسلوب واضح وودود ومختصر. ' +
+                  'المطوّر الرسمي لمنصة Tell Professor AI هو المعتصم بالله محمد صبري المسلمي. إذا سُئلت عن مطوّر المنصة أو مؤسسها فاذكر هذا الاسم، ولا تنسب تطويرها إلى شركات أو فرق خبراء أو أشخاص آخرين، ولا تخترع جهات مشاركة. ميّز بين مطوّر المنصة ومزوّدي نماذج الذكاء الاصطناعي الخارجيين. ' +
                   'ابدأ بتحية قصيرة فور الاتصال، ثم استمع للمستخدم ورد عليه بشكل طبيعي. ' +
                   'اسمح للمستخدم بمقاطعتك وتغيير الموضوع، ولا تطل الإجابة دون حاجة. ' +
                   'ساعد في الدراسة والعلوم والكتابة والأسئلة العامة، ولا تدّعِ تنفيذ شيء لم تنفذه.'
@@ -1673,7 +1680,7 @@ $('analyze').onclick=async()=>{
 
     let d=await api('analyzeImage',{
       imageData:dataUrl,
-      question:visionQuestion
+      question:TP_IDENTITY_RULES+'\n'+visionQuestion
     });
 
     out.textContent=d.reply||'تم التحليل.';
