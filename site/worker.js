@@ -5,7 +5,7 @@ const GAS_URL =
 const FIREBASE_API_KEY =
   "AIzaSyAypiY9rE3YIgsiZcAdZTkmESZbH_xejI8";
 
-const GEMINI_LIVE_MODEL = "gemini-live-1";
+const GEMINI_LIVE_MODEL = "gemini-live-duplex-1";
 const MAX_BODY_SIZE = 8 * 1024 * 1024;
 
 const SECURITY_HEADERS = {
@@ -312,10 +312,7 @@ async function verifyFirebaseToken(token) {
 
 async function handleVoiceSession(request, env) {
   if (request.method !== "POST") {
-    return jsonResponse({
-      success: false,
-      error: "Method not allowed"
-    }, 405);
+    return jsonResponse({ success: false, error: "Method not allowed" }, 405);
   }
 
   if (!env || !env.GEMINI_API_KEY) {
@@ -330,15 +327,10 @@ async function handleVoiceSession(request, env) {
     const firebaseToken = String(body.token || "").trim();
 
     if (!firebaseToken) {
-      return jsonResponse({
-        success: false,
-        error: "يجب تسجيل الدخول أولاً."
-      }, 401);
+      return jsonResponse({ success: false, error: "يجب تسجيل الدخول أولاً." }, 401);
     }
 
-    const isAuthenticated =
-      await verifyFirebaseToken(firebaseToken);
-
+    const isAuthenticated = await verifyFirebaseToken(firebaseToken);
     if (!isAuthenticated) {
       return jsonResponse({
         success: false,
@@ -346,19 +338,9 @@ async function handleVoiceSession(request, env) {
       }, 401);
     }
 
-    const now = Date.now();
-
-    const expireTime = new Date(
-      now + 30 * 60 * 1000
-    ).toISOString();
-
-    const newSessionExpireTime = new Date(
-      now + 60 * 1000
-    ).toISOString();
-
-    // إنشاء رمز مؤقت لجلسة Gemini Live
-    const tokenResponse = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/auth_tokens",
+    // إنشاء جلسة Gemini Live Duplex 1؛ المفتاح السري يظل داخل Worker.
+    const interactionResponse = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/interactions",
       {
         method: "POST",
         headers: {
@@ -366,63 +348,71 @@ async function handleVoiceSession(request, env) {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          uses: 1,
-          expireTime,
-          newSessionExpireTime,
-
-          bidiGenerateContentSetup: {
-            model: `models/${GEMINI_LIVE_MODEL}`,
-
-            generationConfig: {
-              responseModalities: ["AUDIO"]
-            }
+          model: GEMINI_LIVE_MODEL,
+          store: false,
+          system_instruction:
+            "أنت TP، المساعد الصوتي في Tell Professor AI. تحدث باللغة العربية المصرية الطبيعية وبأسلوب واضح وودود ومختصر. " +
+            "ابدأ بتحية قصيرة فور الاتصال، ثم استمع للمستخدم ورد عليه بشكل طبيعي. " +
+            "اسمح للمستخدم بمقاطعتك وتغيير الموضوع، ولا تطل الإجابة دون حاجة. " +
+            "ساعد في الدراسة والعلوم والكتابة والأسئلة العامة، ولا تدّعِ تنفيذ شيء لم تنفذه.",
+          generation_config: {
+            thinking_level: "medium"
           }
         })
       }
     );
 
-    const tokenData = await tokenResponse.json();
+    const interactionData = await interactionResponse.json();
 
-    if (!tokenResponse.ok || !tokenData.name) {
-      console.error(
-        "Gemini token error:",
-        JSON.stringify(tokenData)
-      );
-
+    if (!interactionResponse.ok || !interactionData.id) {
+      console.error("Gemini interaction error:", JSON.stringify(interactionData));
       return jsonResponse({
         success: false,
-        error: "تعذر إنشاء جلسة Gemini Live.",
-        details:
-          tokenData.error?.message ||
-          tokenData.message ||
-          "Gemini authentication failed."
+        error: "تعذر إنشاء جلسة Gemini Live Duplex.",
+        details: interactionData.error?.message || "Gemini interaction creation failed."
       }, 502);
     }
 
-    const ephemeralToken = tokenData.name;
+    const interactionId = interactionData.id;
 
-    const websocketUrl =
-      "wss://generativelanguage.googleapis.com/ws/" +
-      "google.ai.generativelanguage.v1beta.GenerativeService." +
-      "BidiGenerateContentConstrained?access_token=" +
-      encodeURIComponent(ephemeralToken);
+    // رمز مؤقت خاص بهذه الجلسة فقط.
+    const authResponse = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/interactions/" +
+        encodeURIComponent(interactionId) + "/auth_tokens",
+      {
+        method: "POST",
+        headers: {
+          "x-goog-api-key": env.GEMINI_API_KEY,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({})
+      }
+    );
+
+    const authData = await authResponse.json();
+
+    if (!authResponse.ok || !authData.auth_token) {
+      console.error("Gemini auth token error:", JSON.stringify(authData));
+      return jsonResponse({
+        success: false,
+        error: "تعذر إنشاء رمز الاتصال الصوتي المؤقت.",
+        details: authData.error?.message || "Gemini auth token creation failed."
+      }, 502);
+    }
 
     return jsonResponse({
       success: true,
-      provider: "gemini-live",
+      provider: "gemini-live-duplex",
       model: GEMINI_LIVE_MODEL,
-      token: ephemeralToken,
-      ephemeralToken,
-      websocketUrl,
-      expiresAt: expireTime
+      interactionId,
+      authToken: authData.auth_token
     });
 
   } catch (error) {
-    console.error("Gemini Live error:", error);
-
+    console.error("Gemini Live Duplex error:", error);
     return jsonResponse({
       success: false,
-      error: "حدث خطأ في تجهيز مكالمة Gemini Live: " +
+      error: "حدث خطأ في تجهيز المكالمة الصوتية: " +
         String(error.message || error)
     }, 500);
   }
