@@ -353,7 +353,7 @@ async function handleVoiceSession(request, env) {
           uses: 1,
           expireTime: new Date(now + 30 * 60 * 1000).toISOString(),
           newSessionExpireTime: new Date(now + 2 * 60 * 1000).toISOString(),
-          fieldMask: "model",
+          fieldMask: "model,generationConfig,systemInstruction,inputAudioTranscription,outputAudioTranscription",
           bidiGenerateContentSetup: {
             model: "models/" + GEMINI_LIVE_MODEL
           }
