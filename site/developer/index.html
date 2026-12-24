@@ -65,7 +65,7 @@
     .hero:before,.hero:after { content:"";position:absolute;border-radius:50%;filter:blur(2px);pointer-events:none; }
     .hero:before { width:230px;height:230px;top:-150px;right:-80px;background:#8b5cf633; }
     .hero:after { width:200px;height:200px;bottom:-140px;left:-70px;background:#22d3ee22; }
-    .avatar { position:relative;z-index:1;width:190px;height:220px;margin:0 auto 16px;display:block;object-fit:contain;border:0;border-radius:24px;background:transparent;filter:drop-shadow(0 14px 24px #0007); }
+    .avatar { position:relative;z-index:1;display:block;width:min(230px,68vw);height:auto;max-height:300px;object-fit:contain;object-position:center bottom;margin:0 auto 18px;border:0;border-radius:0;background:transparent;filter:drop-shadow(0 14px 24px #0007); }
     .eyebrow { position:relative;z-index:1;display:inline-block;color:var(--cyan);font-size:13px;font-weight:800;letter-spacing:.6px;padding:5px 13px;border:1px solid #367b7b88;background:#10383a88;border-radius:30px; }
     h1 { position:relative;z-index:1;margin:16px 0 8px;font-size:clamp(27px,5.5vw,46px);line-height:1.5; }
     .name { background:linear-gradient(90deg,#d8c5ff,#83e8ed);-webkit-background-clip:text;background-clip:text;color:transparent; }
@@ -103,6 +103,7 @@
       .top-link { font-size:12px;padding:7px 10px; }
       .grid { grid-template-columns:1fr; }
       .hero { border-radius:23px; }
+      .avatar { width:min(210px,72vw);max-height:270px; }
       .detail { font-size:13px; }
     }
   </style>
