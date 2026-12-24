@@ -987,7 +987,7 @@ async function sendChat(){
       });
       d=await api('analyzeImage',{
         imageData,
-        question:TP_IDENTITY_RULES+'\n'+(t||'اشرح محتوى الصورة بالتفصيل وبأسلوب بسيط.')
+        question:TP_IDENTITY_RULES+'\n'+getDeveloperAccountContext()+(t||'اشرح محتوى الصورة بالتفصيل وبأسلوب بسيط.')
       });
     }else{
       let message=t;
@@ -998,7 +998,7 @@ async function sendChat(){
       }
       if(!message.trim()) throw new Error('اكتب سؤالك أو أرفق ملفًا صالحًا.');
       d=await api('chat',{
-        message:'أنت TP Professor. '+TP_IDENTITY_RULES+'\n'+modes[currentMode]+'\n'+message,
+        message:'أنت TP Professor. '+TP_IDENTITY_RULES+'\n'+getDeveloperAccountContext()+modes[currentMode]+'\n'+message,
         mode:currentMode
       });
     }
@@ -1469,7 +1469,8 @@ $('startVoiceTP').onclick = async () => {
             systemInstruction: {
               parts: [{
                 text:
-                  'أنت TP، المساعد الصوتي في Tell Professor AI. تحدث باللغة العربية المصرية الطبيعية وبأسلوب واضح وودود ومختصر. ' +\n                  getDeveloperAccountContext() +
+                  'أنت TP، المساعد الصوتي في Tell Professor AI. تحدث باللغة العربية المصرية الطبيعية وبأسلوب واضح وودود ومختصر. ' +
+                  getDeveloperAccountContext() +
                   'المطوّر الرسمي وصاحب تطوير منصة Tell Professor AI هو المعتصم بالله محمد صبري المسلمي. إذا سألك المستخدم من مطوّرك أو من صنعك أو من مؤسس المنصة، فأجب مباشرة: المطوّر الرسمي لمنصة Tell Professor AI هو المعتصم بالله محمد صبري المسلمي. لا تستبدل الإجابة بعبارات عامة مثل شركات متطورة أو فريق خبراء، ولا تنسب تطوير المنصة إلى جهات أخرى. ميّز بين مطوّر المنصة ومزوّدي نماذج الذكاء الاصطناعي؛ لا تدّعِ أنه أنشأ نماذج Gemini أو غيرها. ' +
                   'ابدأ بتحية قصيرة فور الاتصال، ثم استمع للمستخدم ورد عليه بشكل طبيعي. ' +
                   'اسمح للمستخدم بمقاطعتك وتغيير الموضوع، ولا تطل الإجابة دون حاجة. ' +
@@ -1691,7 +1692,7 @@ $('analyze').onclick=async()=>{
 
     let d=await api('analyzeImage',{
       imageData:dataUrl,
-      question:TP_IDENTITY_RULES+'\n'+visionQuestion
+      question:TP_IDENTITY_RULES+'\n'+getDeveloperAccountContext()+visionQuestion
     });
 
     out.textContent=d.reply||'تم التحليل.';
