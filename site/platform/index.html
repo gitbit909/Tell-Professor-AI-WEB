@@ -980,6 +980,10 @@ async function sendChat(){
     if(file && file.type.startsWith('image/')) await refreshInfo();
   }catch(e){
     out.textContent='تعذر إكمال الطلب: '+e.message;
+    if(String(e.message||e).includes('PLUS_REQUIRED')){
+      $('subModal').classList.remove('hidden');
+      $('paymentMsg').textContent='انتهت التحليلات المجانية أو أن هذه الميزة تتطلب Professor Plus. إذا كان لديك مرجع تحويل سابق، أدخله هنا لإرسال طلب المراجعة.';
+    }
   }finally{
     busy=false;
   }
