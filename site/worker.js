@@ -415,7 +415,8 @@ async function handleImageGeneration(request, env) {
     return jsonResponse({success:true,mimeType:part.inlineData.mimeType||"image/png",imageData:part.inlineData.data});
   }catch(error){console.error("Image generation error:",error);return jsonResponse({success:false,error:"حدث خطأ أثناء إنشاء الصورة: "+String(error.message||error)},500);}
 }
-\nexport default {
+
+export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
