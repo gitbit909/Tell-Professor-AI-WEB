@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090b18">
+  <meta name="theme-color" content="#080b18">
   <title>المطور الرسمي | Tell Professor AI</title>
-  <meta name="description" content="المعتصم بالله محمد صبري المسلمي هو المطور الرسمي لمنصة Tell Professor AI. تعرف على المطور ومشروع المنصة.">
+  <meta name="description" content="المعتصم بالله محمد صبري المسلمي، المطور الرسمي لمنصة Tell Professor AI. بيانات التواصل ومعلومات المشروع.">
   <meta name="author" content="المعتصم بالله محمد صبري المسلمي">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://tell-professor-ai-web.almoatasemballhalmslmy.workers.dev/developer/">
@@ -24,6 +24,8 @@
       "@type": "Person",
       "name": "المعتصم بالله محمد صبري المسلمي",
       "jobTitle": "مطور منصة Tell Professor AI",
+      "email": "almoatasemballhalmslmy@gmail.com",
+      "telephone": "+201024405470",
       "worksFor": {
         "@type": "SoftwareApplication",
         "name": "Tell Professor AI",
@@ -33,48 +35,160 @@
   }
   </script>
   <style>
-    :root { color-scheme: dark; --bg:#090b18; --panel:#151a31; --border:#303858; --text:#f5f6ff; --muted:#b2bad4; --cyan:#65e7dc; }
+    :root {
+      color-scheme: dark;
+      --bg:#080b18; --panel:#121a30; --panel2:#18223d;
+      --border:#2b3b5b; --text:#f5f7ff; --muted:#aebbd5;
+      --purple:#a78bfa; --cyan:#67e8df; --blue:#67b7ff;
+    }
     * { box-sizing:border-box; }
-    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px; color:var(--text); background:radial-gradient(ellipse at 50% 0%,#292052 0%,transparent 48%),var(--bg); font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif; line-height:1.9; }
-    main { width:min(760px,100%); }
-    .card { padding:clamp(26px,6vw,54px); text-align:center; background:linear-gradient(145deg,#191f39,var(--panel)); border:1px solid var(--border); border-radius:26px; box-shadow:0 24px 80px #0005; }
-    .mark { width:76px;height:76px;margin:0 auto 20px;display:grid;place-items:center;border-radius:23px;background:#302354;border:1px solid #574486;font-size:34px; }
-    .eyebrow { color:var(--cyan);font-size:13px;font-weight:700; }
-    h1 { margin:12px 0;font-size:clamp(28px,6vw,43px);line-height:1.45; }
-    .name { color:#c7b5ff; }
-    .role { color:var(--muted);font-size:18px;margin:0 auto 24px; }
-    .description { max-width:570px;margin:0 auto;color:var(--muted); }
-    .project { margin-top:28px;padding:18px;border:1px solid var(--border);border-radius:16px;background:#0d1225; }
+    body {
+      margin:0; min-height:100vh; padding:34px 18px 24px;
+      color:var(--text); font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif; line-height:1.85;
+      background:
+        radial-gradient(ellipse at 12% 12%,#24336a88,transparent 34%),
+        radial-gradient(ellipse at 88% 4%,#542d7a66,transparent 30%),
+        linear-gradient(145deg,#080b18,#0b1124 55%,#10152b);
+    }
+    a { color:inherit; text-decoration:none; }
+    .wrap { width:min(980px,100%); margin:auto; }
+    .top { display:flex; justify-content:space-between; align-items:center; gap:14px; margin-bottom:22px; }
+    .brand { display:flex; align-items:center; gap:11px; font-weight:800; letter-spacing:.2px; }
+    .brand-mark { width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(140deg,#8b5cf6,#2563eb);box-shadow:0 8px 30px #6540ca55;font-size:21px; }
+    .top-link { color:#d9d6ff;border:1px solid var(--border);padding:8px 14px;border-radius:12px;font-size:13px; }
+    .hero {
+      position:relative; overflow:hidden; text-align:center; padding:clamp(30px,7vw,68px) clamp(20px,5vw,54px);
+      border:1px solid #45517a; border-radius:30px;
+      background:linear-gradient(135deg,#1a2140ee,#111a30f2 58%,#20183fee);
+      box-shadow:0 28px 90px #0007;
+    }
+    .hero:before,.hero:after { content:"";position:absolute;border-radius:50%;filter:blur(2px);pointer-events:none; }
+    .hero:before { width:230px;height:230px;top:-150px;right:-80px;background:#8b5cf633; }
+    .hero:after { width:200px;height:200px;bottom:-140px;left:-70px;background:#22d3ee22; }
+    .avatar { position:relative;z-index:1;width:88px;height:88px;margin:0 auto 20px;display:grid;place-items:center;border-radius:28px;border:1px solid #8b7ad6;background:linear-gradient(145deg,#453078,#152e50);font-size:38px;box-shadow:0 12px 38px #0005; }
+    .eyebrow { position:relative;z-index:1;display:inline-block;color:var(--cyan);font-size:13px;font-weight:800;letter-spacing:.6px;padding:5px 13px;border:1px solid #367b7b88;background:#10383a88;border-radius:30px; }
+    h1 { position:relative;z-index:1;margin:16px 0 8px;font-size:clamp(27px,5.5vw,46px);line-height:1.5; }
+    .name { background:linear-gradient(90deg,#d8c5ff,#83e8ed);-webkit-background-clip:text;background-clip:text;color:transparent; }
+    .role { position:relative;z-index:1;color:#d7dff5;font-size:18px;margin:0 0 20px; }
+    .intro { position:relative;z-index:1;max-width:690px;margin:auto;color:var(--muted);font-size:15px; }
+    .hero-actions { position:relative;z-index:1;display:flex;justify-content:center;flex-wrap:wrap;gap:11px;margin-top:27px; }
+    .btn { display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:13px;border:1px solid var(--border);font-weight:750;font-size:14px;transition:transform .18s,filter .18s; }
+    .btn:hover { transform:translateY(-2px);filter:brightness(1.13); }
+    .btn-main { background:linear-gradient(120deg,#8b5cf6,#4f46e5);border-color:transparent; }
+    .btn-soft { background:#ffffff0a; }
+    .section-head { display:flex;align-items:center;gap:10px;margin:30px 2px 14px; }
+    .section-head .symbol { width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#26345a;color:var(--cyan); }
+    h2 { font-size:20px;margin:0; }
+    .section-sub { color:var(--muted);font-size:13px;margin:3px 0 0; }
+    .grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px; }
+    .info-card { min-width:0;padding:20px;border:1px solid var(--border);border-radius:19px;background:linear-gradient(145deg,#17213a,#10182c); }
+    .info-top { display:flex;align-items:center;gap:12px;margin-bottom:12px; }
+    .icon { width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;border-radius:14px;background:#28345a;color:#a9c5ff;font-size:20px; }
+    .info-card h3 { font-size:16px;margin:0; }
+    .info-card p { color:var(--muted);font-size:13px;margin:2px 0 0; }
+    .detail { direction:ltr;text-align:left;overflow-wrap:anywhere;color:#e7eaff;font-weight:700;font-size:14px;margin:12px 0; }
+    .detail a { text-decoration:underline;text-decoration-color:#7184b8;text-underline-offset:4px; }
+    .card-action { display:inline-flex;margin-top:5px;color:var(--cyan);font-size:13px;font-weight:750; }
+    .payment { border-color:#5d4a86;background:linear-gradient(145deg,#241d40,#151a31); }
+    .payment .icon { background:#49336c;color:#eadcff; }
+    .note { margin-top:12px;padding:10px 12px;border-radius:11px;background:#0c1428;color:#bfc9e0;font-size:12px; }
+    .project { margin-top:15px;padding:20px;border:1px solid var(--border);border-radius:19px;background:#10182b; }
     .project strong { color:var(--cyan); }
-    .links { display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:28px; }
-    a { color:#fff;text-decoration:none;padding:11px 19px;border-radius:12px;border:1px solid var(--border); }
-    a.primary { background:linear-gradient(130deg,#986bff,#6540ca);border-color:transparent;font-weight:700; }
-    a:hover { filter:brightness(1.13); }
-    footer { text-align:center;color:#8992af;font-size:12px;margin-top:22px; }
+    .project p { color:var(--muted);margin:6px 0 0;font-size:14px; }
+    footer { text-align:center;color:#8390ad;font-size:12px;padding:26px 8px 8px; }
+    @media(max-width:650px) {
+      body { padding:20px 13px; }
+      .top { align-items:flex-start; }
+      .brand { font-size:14px; }
+      .top-link { font-size:12px;padding:7px 10px; }
+      .grid { grid-template-columns:1fr; }
+      .hero { border-radius:23px; }
+      .detail { font-size:13px; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <section class="card">
-      <div class="mark" aria-hidden="true">✦</div>
-      <div class="eyebrow">المطور الرسمي</div>
+  <main class="wrap">
+    <nav class="top" aria-label="التنقل">
+      <a class="brand" href="/" aria-label="Tell Professor AI">
+        <span class="brand-mark">✦</span>
+        <span>Tell Professor AI</span>
+      </a>
+      <a class="top-link" href="/">العودة إلى المنصة ←</a>
+    </nav>
+
+    <section class="hero">
+      <div class="avatar" aria-hidden="true">✦</div>
+      <div class="eyebrow">الملف الرسمي للمطور</div>
       <h1><span class="name">المعتصم بالله محمد صبري المسلمي</span></h1>
       <p class="role">مطور منصة Tell Professor AI</p>
-      <p class="description">
-        هذه الصفحة الرسمية للتعريف بمطور منصة Tell Professor AI،
-        وهي منصة متعددة الأدوات تعتمد على تقنيات الذكاء الاصطناعي
-        للمحادثة والمذاكرة والكتابة والترجمة والتلخيص والبرمجة وتحليل الصور.
+      <p class="intro">
+        أعمل على تطوير منصة تجمع أدوات الذكاء الاصطناعي في تجربة واحدة،
+        لتسهيل المحادثة والتعلم والكتابة والترجمة والتلخيص والبرمجة وتحليل الصور.
       </p>
-      <div class="project">
-        <strong>المشروع:</strong>
-        <div>Tell Professor AI — منصة أدوات الذكاء الاصطناعي</div>
-      </div>
-      <div class="links">
-        <a class="primary" href="/">زيارة Tell Professor AI</a>
-        <a href="https://github.com/gitbit909/Tell-Professor-AI-WEB" target="_blank" rel="noopener noreferrer">مستودع المشروع على GitHub</a>
+      <div class="hero-actions">
+        <a class="btn btn-main" href="/">استكشف المنصة <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-soft" href="https://github.com/gitbit909/Tell-Professor-AI-WEB" target="_blank" rel="noopener noreferrer">مشاهدة المشروع على GitHub</a>
       </div>
     </section>
-    <footer>© Tell Professor AI</footer>
+
+    <section aria-labelledby="contact-title">
+      <div class="section-head">
+        <span class="symbol" aria-hidden="true">✉</span>
+        <div>
+          <h2 id="contact-title">بيانات التواصل</h2>
+          <p class="section-sub">قنوات التواصل والاستفسارات المتعلقة بالمشروع.</p>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="info-card">
+          <div class="info-top">
+            <span class="icon" aria-hidden="true">☎</span>
+            <div><h3>رقم التواصل</h3><p>للاستفسارات والتواصل المباشر</p></div>
+          </div>
+          <div class="detail"><a href="tel:+201024405470">01024405470</a></div>
+          <a class="card-action" href="tel:+201024405470">اتصال بالرقم ←</a>
+        </article>
+
+        <article class="info-card">
+          <div class="info-top">
+            <span class="icon" aria-hidden="true">✉</span>
+            <div><h3>البريد الإلكتروني</h3><p>للمراسلات والرسائل الرسمية</p></div>
+          </div>
+          <div class="detail"><a href="mailto:almoatasemballhalmslmy@gmail.com">almoatasemballhalmslmy@gmail.com</a></div>
+          <a class="card-action" href="mailto:almoatasemballhalmslmy@gmail.com">إرسال بريد إلكتروني ←</a>
+        </article>
+
+        <article class="info-card payment">
+          <div class="info-top">
+            <span class="icon" aria-hidden="true">▣</span>
+            <div><h3>رقم تحويل الاشتراك</h3><p>مخصص لمدفوعات اشتراك المنصة</p></div>
+          </div>
+          <div class="detail">01064240963</div>
+          <div class="note">يرجى التأكد من تفاصيل الاشتراك واتباع تعليمات الدفع المعروضة داخل المنصة قبل إجراء أي تحويل.</div>
+        </article>
+
+        <article class="info-card">
+          <div class="info-top">
+            <span class="icon" aria-hidden="true">⌘</span>
+            <div><h3>مستودع المشروع</h3><p>الكود والتحديثات الخاصة بالموقع</p></div>
+          </div>
+          <div class="detail"><a href="https://github.com/gitbit909/Tell-Professor-AI-WEB" target="_blank" rel="noopener noreferrer">GitHub / Tell-Professor-AI-WEB</a></div>
+          <a class="card-action" href="https://github.com/gitbit909/Tell-Professor-AI-WEB" target="_blank" rel="noopener noreferrer">زيارة المستودع ←</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="project" aria-labelledby="project-title">
+      <strong id="project-title">عن المشروع</strong>
+      <p>
+        Tell Professor AI منصة ويب متعددة الأدوات تعتمد على تقنيات الذكاء الاصطناعي،
+        وتضم أدوات للمحادثة والمذاكرة والكتابة والترجمة والتلخيص والبرمجة وتحليل الصور
+        والتفاعل الصوتي.
+      </p>
+    </section>
+
+    <footer>© <span id="year">2026</span> Tell Professor AI — جميع الحقوق محفوظة.</footer>
   </main>
 </body>
 </html>
