@@ -1295,6 +1295,7 @@ async function tpCleanupVoice() {
 $('openVoiceTP').onclick = () => {
   closeDrawer();
   $('welcome').classList.add('hidden');
+  $('messages').classList.add('hidden');
   $('visionBox').classList.add('hidden');
   $('chatBox').classList.add('hidden');
   $('voiceTPBox').classList.remove('hidden');
@@ -1559,6 +1560,7 @@ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
 let vision=currentMode==='Vision';
 
 $('voiceTPBox').classList.add('hidden');
+$('messages').classList.remove('hidden');
 $('visionBox').classList.toggle('hidden',!vision);
 $('chatBox').classList.toggle('hidden',vision);
 $('welcome').classList.toggle('hidden',vision);
