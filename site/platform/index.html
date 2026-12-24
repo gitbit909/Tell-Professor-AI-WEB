@@ -52,6 +52,22 @@ button{cursor:pointer}
 .quota{font-size:12px;color:var(--cyan)}
 .imagebox{border:1px dashed #66529c;padding:15px;border-radius:13px}
 .imagebox input{max-width:100%}
+
+/* TP Live voice orb */
+.tp-orb-stage{display:flex;justify-content:center;align-items:center;min-height:250px;padding:18px 0;overflow:hidden}
+.tp-orb{--voice-level:0;position:relative;width:178px;height:178px;border-radius:50%;display:grid;place-items:center;isolation:isolate;transition:transform .12s ease;transform:scale(calc(1 + var(--voice-level)*.16))}
+.tp-orb::before,.tp-orb::after{content:"";position:absolute;inset:-13px;border-radius:50%;border:1px solid rgba(145,119,255,.34);z-index:-1;animation:tpOrbRing 3.2s ease-out infinite;opacity:.55}
+.tp-orb::after{inset:-27px;animation-delay:1.1s;opacity:.32}
+.tp-orb-core{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 27%,#c4b5fd 0,#9270f8 19%,#5740bd 48%,#171b45 78%,#0c1028 100%);box-shadow:0 0 28px rgba(139,92,246,.55),inset -12px -15px 30px rgba(5,8,30,.55),inset 8px 8px 22px rgba(255,255,255,.2);animation:tpOrbFloat 3.8s ease-in-out infinite}
+.tp-orb-core::after{content:"";position:absolute;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.75),rgba(255,255,255,.08) 65%,transparent 70%);transform:translate(-27px,-34px);filter:blur(2px)}
+.tp-orb.listening .tp-orb-core{animation:tpOrbListen 2.1s ease-in-out infinite}
+.tp-orb.speaking .tp-orb-core{animation:tpOrbSpeak .72s ease-in-out infinite alternate;box-shadow:0 0 48px rgba(94,234,212,.65),inset -12px -15px 30px rgba(5,8,30,.5),inset 8px 8px 22px rgba(255,255,255,.24)}
+.tp-orb.speaking::before,.tp-orb.speaking::after{border-color:rgba(94,234,212,.48);animation-duration:1.25s}
+.tp-orb.idle .tp-orb-core{filter:saturate(.72);opacity:.85}
+@keyframes tpOrbFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(5deg)}}
+@keyframes tpOrbListen{0%,100%{transform:scale(.97);filter:brightness(.94)}50%{transform:scale(1.035);filter:brightness(1.12)}}
+@keyframes tpOrbSpeak{from{transform:scale(.96);filter:brightness(1)}to{transform:scale(1.09);filter:brightness(1.28)}}
+@keyframes tpOrbRing{0%{transform:scale(.88);opacity:.55}100%{transform:scale(1.22);opacity:0}}
 .preview{max-width:180px;max-height:150px;border-radius:10px;margin-top:10px}
 .modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:15px;z-index:50}
 .modal .panel{width:min(500px,100%)}
@@ -347,7 +363,12 @@ button{cursor:pointer}
   <h2>🎧 تحدث مع TP مباشرة</h2>
   <p class="muted">محادثة صوتية مباشرة ثنائية الاتجاه مع TP. يمكنك التحدث والمقاطعة بشكل طبيعي أثناء الرد.</p>
 
-  <div id="voiceTPStatus" class="muted" style="margin:15px 0">
+  <div class="tp-orb-stage" aria-hidden="true">
+    <div id="tpVoiceOrb" class="tp-orb idle">
+      <div class="tp-orb-core"></div>
+    </div>
+  </div>
+  <div id="voiceTPStatus" class="muted" style="margin:4px 0 18px;text-align:center" aria-live="polite">
     جاهز لبدء المكالمة.
   </div>
   <audio id="voiceTPAudio" autoplay playsinline style="display:none"></audio>
@@ -1103,6 +1124,14 @@ let tpVoiceNextPlayTime = 0;
 let tpVoicePlayingNodes = new Set();
 let tpVoiceManuallyEnded = false;
 let tpVoiceLastServerMessage = '';
+let tpVoiceOutputChunks = 0;
+
+function tpSetOrbState(state) {
+  const orb = $('tpVoiceOrb');
+  if (!orb) return;
+  orb.classList.remove('idle', 'listening', 'speaking');
+  orb.classList.add(state);
+}
 
 function tpBytesToBase64(bytes) {
   let binary = '';
@@ -1164,8 +1193,12 @@ function tpPlayPcm24k(base64Audio) {
   source.start(startAt);
   tpVoiceNextPlayTime = startAt + audioBuffer.duration;
   tpVoicePlayingNodes.add(source);
+  tpVoiceOutputChunks++;
+  tpSetOrbState('speaking');
   source.onended = () => {
     tpVoicePlayingNodes.delete(source);
+    tpVoiceOutputChunks = Math.max(0, tpVoiceOutputChunks - 1);
+    if (tpVoiceOutputChunks === 0 && tpVoiceSetupReady) tpSetOrbState('listening');
     try { source.disconnect(); } catch (_) {}
   };
 }
@@ -1181,8 +1214,16 @@ function tpStartMicrophoneStreaming() {
   tpVoiceProcessor.onaudioprocess = event => {
     if (!tpVoiceSetupReady || !tpVoiceSocket || tpVoiceSocket.readyState !== WebSocket.OPEN) return;
 
+    const inputSamples = event.inputBuffer.getChannelData(0);
+    let inputEnergy = 0;
+    for (let i = 0; i < inputSamples.length; i++) inputEnergy += inputSamples[i] * inputSamples[i];
+    const inputLevel = Math.sqrt(inputEnergy / Math.max(1, inputSamples.length));
+    const orb = $('tpVoiceOrb');
+    if (orb) orb.style.setProperty('--voice-level', String(Math.min(1, inputLevel * 8)));
+    if (tpVoiceOutputChunks === 0 && inputLevel > 0.018) tpSetOrbState('listening');
+
     const samples = tpResampleTo16k(
-      event.inputBuffer.getChannelData(0),
+      inputSamples,
       tpVoiceAudioContext.sampleRate
     );
     const pcm = new Int16Array(samples.length);
@@ -1209,6 +1250,10 @@ function tpStartMicrophoneStreaming() {
 
 async function tpCleanupVoice() {
   tpVoiceSetupReady = false;
+  tpVoiceOutputChunks = 0;
+  tpSetOrbState('idle');
+  const orb = $('tpVoiceOrb');
+  if (orb) orb.style.setProperty('--voice-level', '0');
   if (tpVoiceProcessor) {
     tpVoiceProcessor.onaudioprocess = null;
     try { tpVoiceProcessor.disconnect(); } catch (_) {}
@@ -1388,6 +1433,7 @@ $('startVoiceTP').onclick = async () => {
           settled = true;
           clearTimeout(timeout);
           tpVoiceSetupReady = true;
+          tpSetOrbState('listening');
           tpStartMicrophoneStreaming();
           status.textContent = '🟢 متصل — تحدث مع TP الآن.';
           end.disabled = false;
