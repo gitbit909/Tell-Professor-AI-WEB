@@ -1315,7 +1315,7 @@ $('startVoiceTP').onclick = async () => {
     status.textContent = 'جارٍ الاتصال الصوتي المباشر...';
 
     const wsUrl =
-      'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=' +
+      'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=' +
       encodeURIComponent(data.authToken);
 
     tpVoiceSocket = new WebSocket(wsUrl);
