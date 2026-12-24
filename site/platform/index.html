@@ -1091,9 +1091,157 @@ $('stopRead').onclick = () => {
 
 
 
-let tpVoiceSession = null;
+let tpVoiceSocket = null;
 let tpVoiceMediaStream = null;
-let tpVoiceReceiveTask = null;
+let tpVoiceAudioContext = null;
+let tpVoiceOutputContext = null;
+let tpVoiceProcessor = null;
+let tpVoiceSource = null;
+let tpVoiceMuteGain = null;
+let tpVoiceSetupReady = false;
+let tpVoiceNextPlayTime = 0;
+let tpVoicePlayingNodes = new Set();
+let tpVoiceManuallyEnded = false;
+
+function tpBytesToBase64(bytes) {
+  let binary = '';
+  const step = 0x8000;
+  for (let i = 0; i < bytes.length; i += step) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + step));
+  }
+  return btoa(binary);
+}
+
+function tpBase64ToBytes(value) {
+  const binary = atob(value);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+function tpResampleTo16k(input, inputRate) {
+  if (inputRate === 16000) return input;
+  const outputLength = Math.max(1, Math.floor(input.length * 16000 / inputRate));
+  const output = new Float32Array(outputLength);
+  const ratio = inputRate / 16000;
+  for (let i = 0; i < outputLength; i++) {
+    const position = i * ratio;
+    const left = Math.floor(position);
+    const right = Math.min(left + 1, input.length - 1);
+    const fraction = position - left;
+    output[i] = input[left] * (1 - fraction) + input[right] * fraction;
+  }
+  return output;
+}
+
+function tpStopPlayback() {
+  for (const node of tpVoicePlayingNodes) {
+    try { node.stop(); } catch (_) {}
+    try { node.disconnect(); } catch (_) {}
+  }
+  tpVoicePlayingNodes.clear();
+  if (tpVoiceOutputContext) {
+    tpVoiceNextPlayTime = tpVoiceOutputContext.currentTime;
+  }
+}
+
+function tpPlayPcm24k(base64Audio) {
+  if (!tpVoiceOutputContext || !base64Audio) return;
+  const bytes = tpBase64ToBytes(base64Audio);
+  const usableLength = bytes.byteLength - (bytes.byteLength % 2);
+  if (!usableLength) return;
+
+  const pcm = new Int16Array(bytes.buffer, bytes.byteOffset, usableLength / 2);
+  const audioBuffer = tpVoiceOutputContext.createBuffer(1, pcm.length, 24000);
+  const channel = audioBuffer.getChannelData(0);
+  for (let i = 0; i < pcm.length; i++) channel[i] = pcm[i] / 32768;
+
+  const source = tpVoiceOutputContext.createBufferSource();
+  source.buffer = audioBuffer;
+  source.connect(tpVoiceOutputContext.destination);
+  const startAt = Math.max(tpVoiceNextPlayTime, tpVoiceOutputContext.currentTime + 0.025);
+  source.start(startAt);
+  tpVoiceNextPlayTime = startAt + audioBuffer.duration;
+  tpVoicePlayingNodes.add(source);
+  source.onended = () => {
+    tpVoicePlayingNodes.delete(source);
+    try { source.disconnect(); } catch (_) {}
+  };
+}
+
+function tpStartMicrophoneStreaming() {
+  if (!tpVoiceMediaStream || !tpVoiceAudioContext || !tpVoiceSocket) return;
+
+  tpVoiceSource = tpVoiceAudioContext.createMediaStreamSource(tpVoiceMediaStream);
+  tpVoiceProcessor = tpVoiceAudioContext.createScriptProcessor(4096, 1, 1);
+  tpVoiceMuteGain = tpVoiceAudioContext.createGain();
+  tpVoiceMuteGain.gain.value = 0;
+
+  tpVoiceProcessor.onaudioprocess = event => {
+    if (!tpVoiceSetupReady || !tpVoiceSocket || tpVoiceSocket.readyState !== WebSocket.OPEN) return;
+
+    const samples = tpResampleTo16k(
+      event.inputBuffer.getChannelData(0),
+      tpVoiceAudioContext.sampleRate
+    );
+    const pcm = new Int16Array(samples.length);
+    for (let i = 0; i < samples.length; i++) {
+      const sample = Math.max(-1, Math.min(1, samples[i]));
+      pcm[i] = sample < 0 ? sample * 32768 : sample * 32767;
+    }
+
+    const payload = new Uint8Array(pcm.buffer);
+    tpVoiceSocket.send(JSON.stringify({
+      realtimeInput: {
+        audio: {
+          mimeType: "audio/pcm;rate=16000",
+          data: tpBytesToBase64(payload)
+        }
+      }
+    }));
+  };
+
+  tpVoiceSource.connect(tpVoiceProcessor);
+  tpVoiceProcessor.connect(tpVoiceMuteGain);
+  tpVoiceMuteGain.connect(tpVoiceAudioContext.destination);
+}
+
+async function tpCleanupVoice() {
+  tpVoiceSetupReady = false;
+  if (tpVoiceProcessor) {
+    tpVoiceProcessor.onaudioprocess = null;
+    try { tpVoiceProcessor.disconnect(); } catch (_) {}
+    tpVoiceProcessor = null;
+  }
+  if (tpVoiceSource) {
+    try { tpVoiceSource.disconnect(); } catch (_) {}
+    tpVoiceSource = null;
+  }
+  if (tpVoiceMuteGain) {
+    try { tpVoiceMuteGain.disconnect(); } catch (_) {}
+    tpVoiceMuteGain = null;
+  }
+  if (tpVoiceMediaStream) {
+    tpVoiceMediaStream.getTracks().forEach(track => track.stop());
+    tpVoiceMediaStream = null;
+  }
+  tpStopPlayback();
+  if (tpVoiceSocket) {
+    const socket = tpVoiceSocket;
+    tpVoiceSocket = null;
+    try { socket.close(1000, "Call ended"); } catch (_) {}
+  }
+  if (tpVoiceAudioContext) {
+    try { await tpVoiceAudioContext.close(); } catch (_) {}
+    tpVoiceAudioContext = null;
+  }
+  if (tpVoiceOutputContext) {
+    try { await tpVoiceOutputContext.close(); } catch (_) {}
+    tpVoiceOutputContext = null;
+  }
+  $('voiceTPAudio').pause();
+  $('voiceTPAudio').srcObject = null;
+}
 
 $('openVoiceTP').onclick = () => {
   closeDrawer();
@@ -1101,30 +1249,26 @@ $('openVoiceTP').onclick = () => {
   $('visionBox').classList.add('hidden');
   $('chatBox').classList.add('hidden');
   $('voiceTPBox').classList.remove('hidden');
-
-  document.querySelectorAll('[data-mode]').forEach(x =>
-    x.classList.remove('active')
-  );
+  document.querySelectorAll('[data-mode]').forEach(x => x.classList.remove('active'));
 };
 
 $('startVoiceTP').onclick = async () => {
   const status = $('voiceTPStatus');
   const start = $('startVoiceTP');
   const end = $('endVoiceTP');
-  const audioElement = $('voiceTPAudio');
 
   if (!user) {
     status.textContent = 'سجّل الدخول أولاً.';
     return;
   }
-
-  if (tpVoiceSession) {
+  if (tpVoiceSocket && tpVoiceSocket.readyState === WebSocket.OPEN) {
     status.textContent = 'المكالمة متصلة بالفعل.';
     return;
   }
 
   start.disabled = true;
   end.disabled = true;
+  tpVoiceManuallyEnded = false;
   status.textContent = 'جارٍ طلب إذن الميكروفون...';
 
   try {
@@ -1141,7 +1285,13 @@ $('startVoiceTP').onclick = async () => {
       video: false
     });
 
-    status.textContent = 'جارٍ إنشاء جلسة Gemini Live Duplex...';
+    tpVoiceAudioContext = new AudioContext({ sampleRate: 16000 });
+    tpVoiceOutputContext = new AudioContext({ sampleRate: 24000 });
+    await tpVoiceAudioContext.resume();
+    await tpVoiceOutputContext.resume();
+    tpVoiceNextPlayTime = tpVoiceOutputContext.currentTime;
+
+    status.textContent = 'جارٍ تجهيز جلسة Gemini Live المجانية...';
     const firebaseToken = await user.getIdToken(true);
     const response = await fetch('/api/voice-session', {
       method: 'POST',
@@ -1156,113 +1306,156 @@ $('startVoiceTP').onclick = async () => {
       throw new Error('الخادم أعاد استجابة غير مفهومة عند إنشاء الجلسة.');
     }
 
-    if (!response.ok || !data || !data.success ||
-        !data.interactionId || !data.authToken) {
-      const detail = data && data.details
-        ? ' | التفاصيل: ' + data.details
-        : '';
-      throw new Error(
-        ((data && (data.error || data.message)) ||
-          'تعذر إنشاء جلسة Gemini Live.') + detail
-      );
+    if (!response.ok || !data || !data.success || !data.authToken) {
+      const detail = data && data.details ? ' | التفاصيل: ' + data.details : '';
+      throw new Error(((data && (data.error || data.message)) ||
+        'تعذر إنشاء جلسة Gemini Live.') + detail);
     }
 
     status.textContent = 'جارٍ الاتصال الصوتي المباشر...';
 
-    const { GoogleGenAI, InteractionWebRTCTransport } =
-      await import('https://esm.sh/@google/genai@3.11.0');
+    const wsUrl =
+      'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=' +
+      encodeURIComponent(data.authToken);
 
-    const clientAi = new GoogleGenAI({
-      apiKey: data.authToken,
-      apiVersion: 'v1beta'
-    });
+    tpVoiceSocket = new WebSocket(wsUrl);
 
-    const transport = new InteractionWebRTCTransport({
-      mediaStream: tpVoiceMediaStream,
-      audioElement
-    });
+    await new Promise((resolve, reject) => {
+      const socket = tpVoiceSocket;
+      let settled = false;
+      const timeout = setTimeout(() => {
+        if (!settled) {
+          settled = true;
+          reject(new Error('انتهت مهلة الاتصال بـ Gemini Live.'));
+        }
+      }, 30000);
 
-    tpVoiceSession = await clientAi.interactions.connect(
-      data.interactionId,
-      {
-        transport,
-        api_version: 'v1beta'
-      },
-      { timeout_ms: 30000 }
-    );
+      socket.onopen = () => {
+        socket.send(JSON.stringify({
+          setup: {
+            model: 'models/gemini-4-live',
+            generationConfig: {
+              responseModalities: ['AUDIO'],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: { voiceName: 'Aoede' }
+                }
+              }
+            },
+            systemInstruction: {
+              parts: [{
+                text:
+                  'أنت TP، المساعد الصوتي في Tell Professor AI. تحدث باللغة العربية المصرية الطبيعية وبأسلوب واضح وودود ومختصر. ' +
+                  'ابدأ بتحية قصيرة فور الاتصال، ثم استمع للمستخدم ورد عليه بشكل طبيعي. ' +
+                  'اسمح للمستخدم بمقاطعتك وتغيير الموضوع، ولا تطل الإجابة دون حاجة. ' +
+                  'ساعد في الدراسة والعلوم والكتابة والأسئلة العامة، ولا تدّعِ تنفيذ شيء لم تنفذه.'
+              }]
+            },
+            inputAudioTranscription: {},
+            outputAudioTranscription: {}
+          }
+        }));
+      };
 
-    status.textContent = '🟢 متصل — تحدث مع TP الآن. يمكنك مقاطعته بشكل طبيعي.';
-    end.disabled = false;
+      socket.onmessage = event => {
+        let message;
+        try { message = JSON.parse(event.data); }
+        catch (_) { return; }
 
-    tpVoiceReceiveTask = (async () => {
-      try {
-        for await (const event of tpVoiceSession.receive()) {
-          if (event.event_type === 'error') {
-            console.error('Gemini Live event error:', event.error);
-            status.textContent = 'خطأ من Gemini: ' +
-              (event.error?.message || 'تعذر استمرار المكالمة.');
-          } else if (event.event_type === 'interaction.completed') {
-            status.textContent = 'انتهت جلسة المكالمة.';
-            tpVoiceSession = null;
-            start.disabled = false;
-            end.disabled = true;
-            if (tpVoiceMediaStream) {
-              tpVoiceMediaStream.getTracks().forEach(track => track.stop());
-              tpVoiceMediaStream = null;
+        if (message.setupComplete && !settled) {
+          settled = true;
+          clearTimeout(timeout);
+          tpVoiceSetupReady = true;
+          tpStartMicrophoneStreaming();
+          status.textContent = '🟢 متصل — تحدث مع TP الآن.';
+          end.disabled = false;
+          resolve();
+          socket.send(JSON.stringify({
+            clientContent: {
+              turns: [{
+                role: 'user',
+                parts: [{ text: 'ابدأ بتحية قصيرة باللهجة المصرية، ثم استمع لي.' }]
+              }],
+              turnComplete: true
             }
-          } else if (event.event_type === 'interaction.requires_reconnection') {
-            status.textContent = 'الاتصال يحتاج إلى إعادة إنشاء؛ أنهِ المكالمة وابدأ من جديد.';
+          }));
+          return;
+        }
+
+        if (message.error) {
+          const messageText = message.error.message || 'رفض Gemini الطلب.';
+          console.error('Gemini Live error:', message.error);
+          status.textContent = 'خطأ من Gemini: ' + messageText;
+          if (!settled) {
+            settled = true;
+            clearTimeout(timeout);
+            reject(new Error(messageText));
+          }
+          return;
+        }
+
+        const serverContent = message.serverContent;
+        if (serverContent) {
+          if (serverContent.inputTranscription && serverContent.inputTranscription.text) {
+            console.debug('TP Live user transcript:', serverContent.inputTranscription.text);
+          }
+          if (serverContent.outputTranscription && serverContent.outputTranscription.text) {
+            console.debug('TP Live response transcript:', serverContent.outputTranscription.text);
+          }
+          if (serverContent.interrupted) {
+            tpStopPlayback();
+          }
+          const parts = serverContent.modelTurn && serverContent.modelTurn.parts
+            ? serverContent.modelTurn.parts : [];
+          for (const part of parts) {
+            if (part.inlineData && part.inlineData.data) {
+              tpPlayPcm24k(part.inlineData.data);
+            }
+          }
+          if (serverContent.turnComplete) {
+            status.textContent = '🟢 متصل — تقدر تتكلم مع TP.';
           }
         }
-      } catch (receiveError) {
-        console.error('Gemini Live receive loop:', receiveError);
-        if (tpVoiceSession) {
-          status.textContent = 'انقطع استقبال الصوت: ' +
-            String(receiveError.message || receiveError);
+      };
+
+      socket.onerror = () => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timeout);
+          reject(new Error('تعذر فتح اتصال Gemini Live عبر WebSocket.'));
         }
-      }
-    })();
+      };
+
+      socket.onclose = event => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timeout);
+          reject(new Error('أغلق Gemini الاتصال قبل اكتمال الإعداد. رمز الإغلاق: ' + event.code));
+        } else if (!tpVoiceManuallyEnded) {
+          tpVoiceSetupReady = false;
+          status.textContent = 'انقطع اتصال Gemini Live. ابدأ مكالمة جديدة.';
+          start.disabled = false;
+          end.disabled = true;
+        }
+      };
+    });
 
   } catch (error) {
-    console.error('TP Live Duplex Start Error:', error);
-    status.textContent = 'تعذر بدء المكالمة: ' +
-      String(error.message || error);
+    console.error('TP Gemini Live Start Error:', error);
+    status.textContent = 'تعذر بدء المكالمة: ' + String(error.message || error);
+    await tpCleanupVoice();
     start.disabled = false;
     end.disabled = true;
-    tpVoiceSession = null;
-
-    if (tpVoiceMediaStream) {
-      tpVoiceMediaStream.getTracks().forEach(track => track.stop());
-      tpVoiceMediaStream = null;
-    }
   }
 };
 
 $('endVoiceTP').onclick = async () => {
-  const status = $('voiceTPStatus');
-
-  if (tpVoiceSession) {
-    try {
-      await tpVoiceSession.complete();
-    } catch (error) {
-      console.warn('End Gemini Live session:', error);
-    }
-  }
-
-  tpVoiceSession = null;
-
-  if (tpVoiceMediaStream) {
-    tpVoiceMediaStream.getTracks().forEach(track => track.stop());
-    tpVoiceMediaStream = null;
-  }
-
-  $('voiceTPAudio').pause();
-  $('voiceTPAudio').srcObject = null;
-  status.textContent = 'تم إنهاء المكالمة.';
+  tpVoiceManuallyEnded = true;
+  await tpCleanupVoice();
+  $('voiceTPStatus').textContent = 'تم إنهاء المكالمة.';
   $('startVoiceTP').disabled = false;
   $('endVoiceTP').disabled = true;
 };
-
 
 $('send').onclick=sendChat;
 
