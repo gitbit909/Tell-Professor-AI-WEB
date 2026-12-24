@@ -465,6 +465,18 @@ function getDeveloperAccountContext(){
     : '';
 }
 
+function isTellProfessorDeveloperQuestion(value){
+  const q=String(value||'').toLowerCase().replace(/[؟?!.,،؛:]/g,' ');
+  const asksWho=/(من هو|مين هو|من هي|مين|من يكون|من يكون مطور|who is|who built|who made|who developed|developer of|creator of|founder of)/i.test(q);
+  const asksRole=/(مطور|مطوّر|المطور|المطوّر|مؤسس|مؤسسها|صانع|صنعك|طورك|طوّرك|developer|creator|founder|built|made)/i.test(q);
+  const namesPlatform=/(tell\\s*professor|tellprofessor|tp\\s*professor|تيل\\s*بروفيسور|المنصة|منصتك)/i.test(q);
+  return (asksWho && asksRole && namesPlatform) ||
+    /(من مطورك|مين مطورك|من صنعك|مين صنعك|من طورك|مين طورك|who made you|who built you|who developed you)/i.test(q);
+}
+function getOfficialDeveloperAnswer(){
+  return 'المطوّر الرسمي لمنصة Tell Professor AI هو المعتصم بالله محمد صبري المسلمي.';
+}
+
 const TP_IDENTITY_RULES =
   'معلومة رسمية ثابتة عن منصة Tell Professor AI: المطوّر الرسمي وصاحب تطوير المنصة هو المعتصم بالله محمد صبري المسلمي. ' +
   'إذا سألك المستخدم: من مطورك؟ من صنعك؟ من مؤسس Tell Professor AI؟ من صاحب المنصة؟ أو أي سؤال يقصد هوية مطوّر هذه المنصة، فأجب مباشرة وبلا تردد: المطوّر الرسمي لمنصة Tell Professor AI هو المعتصم بالله محمد صبري المسلمي. ' +
@@ -976,6 +988,11 @@ async function sendChat(){
   let out=add('ai','جارٍ التفكير...');
 
   try{
+    if(!file && isTellProfessorDeveloperQuestion(t)){
+      out.textContent=getOfficialDeveloperAnswer();
+      scheduleConversationSave();
+      return;
+    }
     let d;
     if(file && file.type.startsWith('image/')){
       if(file.size>5*1024*1024) throw new Error('حجم الصورة يجب ألا يتجاوز 5 ميجابايت.');
