@@ -310,7 +310,7 @@ async function verifyFirebaseToken(token) {
    محادثة صوتية مباشرة
 ================================ */
 
-async fasync function handleVoiceSession(request, env) {
+async function handleVoiceSession(request, env) {
   if (request.method !== "POST") {
     return jsonResponse({ success: false, error: "Method not allowed" }, 405);
   }
