@@ -401,7 +401,9 @@ button{cursor:pointer}
       <div class="row" style="justify-content:flex-start;align-items:center;gap:7px">
         <button id="voiceInput" class="btn ghost" type="button" title="إملاء صوتي">🎙️</button>
         <button id="readLast" class="btn ghost" type="button" title="قراءة آخر رد">🔊</button>
-        <button id="stopRead" class="btn ghost" type="button" title="إيقاف القراءة">⏹</button>
+        <button id="attachFileButton" class="btn ghost" type="button" title="إرفاق صورة أو ملف نصي" aria-label="إرفاق صورة أو ملف">📎</button>
+        <input id="chatFileInput" type="file" accept="image/*,.txt,.md,.csv,.json" hidden>
+        <span id="attachmentName" class="muted" style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
         <span id="voiceStatus" class="muted"></span>
       </div>
       <button id="send" class="btn primary" type="button" title="إرسال">↑</button>
@@ -445,6 +447,7 @@ let user=null;
 let currentMode='Chat';
 let busy=false;
 let selectedImage=null;
+let selectedChatFile=null;
 let quotaLeft=3;
 let currentConversationId=null;
 let conversationSaveTimer=null;
@@ -931,28 +934,82 @@ $('newChat').onclick=()=>{
 
 async function sendChat(){
   let t=$('prompt').value.trim();
-  if(!t||busy)return;
+  const file=selectedChatFile;
+  if((!t&&!file)||busy)return;
 
   busy=true;
   $('prompt').value='';
+  selectedChatFile=null;
+  $('chatFileInput').value='';
+  $('attachmentName').textContent='';
 
-  add('user',t);
+  const fileLabel=file?'📎 '+file.name:'';
+  add('user',[fileLabel,t].filter(Boolean).join('\n'));
   let out=add('ai','جارٍ التفكير...');
 
   try{
-    let d=await api('chat',{
-      message:'أنت TP Professor. '+modes[currentMode]+'\n'+t,
-      mode:currentMode
-    });
+    let d;
+    if(file && file.type.startsWith('image/')){
+      if(file.size>5*1024*1024) throw new Error('حجم الصورة يجب ألا يتجاوز 5 ميجابايت.');
+      const imageData=await new Promise((resolve,reject)=>{
+        const reader=new FileReader();
+        reader.onload=()=>resolve(reader.result);
+        reader.onerror=()=>reject(new Error('تعذرت قراءة الصورة.'));
+        reader.readAsDataURL(file);
+      });
+      d=await api('analyzeImage',{
+        imageData,
+        question:t||'اشرح محتوى الصورة بالتفصيل وبأسلوب بسيط.'
+      });
+    }else{
+      let message=t;
+      if(file){
+        if(file.size>500*1024) throw new Error('حجم الملف النصي يجب ألا يتجاوز 500 كيلوبايت.');
+        const fileText=await file.text();
+        message=(t?t+'\n\n':'')+'محتوى الملف المرفق ('+file.name+'):\n'+fileText;
+      }
+      if(!message.trim()) throw new Error('اكتب سؤالك أو أرفق ملفًا صالحًا.');
+      d=await api('chat',{
+        message:'أنت TP Professor. '+modes[currentMode]+'\n'+message,
+        mode:currentMode
+      });
+    }
 
     out.textContent=d.reply||'لا يوجد رد.';
     scheduleConversationSave();
+    if(file && file.type.startsWith('image/')) await refreshInfo();
   }catch(e){
     out.textContent='تعذر إكمال الطلب: '+e.message;
   }finally{
     busy=false;
   }
 }
+
+$('attachFileButton').onclick=()=>$('chatFileInput').click();
+
+$('chatFileInput').onchange=event=>{
+  const file=event.target.files && event.target.files[0];
+  if(!file)return;
+  const isImage=file.type.startsWith('image/');
+  const isText=/\.(txt|md|csv|json)$/i.test(file.name) || file.type.startsWith('text/');
+  if(!isImage&&!isText){
+    event.target.value='';
+    selectedChatFile=null;
+    $('attachmentName').textContent='';
+    note('الملفات المدعومة حاليًا: الصور وملفات TXT وMD وCSV وJSON.');
+    return;
+  }
+  selectedChatFile=file;
+  $('attachmentName').textContent='📎 '+file.name+'  ×';
+  $('attachmentName').title='اضغط لإزالة المرفق';
+  $('attachmentName').style.cursor='pointer';
+  $('attachmentName').onclick=()=>{
+    selectedChatFile=null;
+    $('chatFileInput').value='';
+    $('attachmentName').textContent='';
+    $('attachmentName').onclick=null;
+  };
+};
 
 $('voiceInput').onclick=()=>{
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -1093,25 +1150,7 @@ $('readLast').onclick = async () => {
   }
 };
 
-$('stopRead').onclick = () => {
-  if (ttsRequestController) {
-    ttsRequestController.abort();
-    ttsRequestController = null;
-  }
 
-  if (currentSpeechAudio) {
-    currentSpeechAudio.pause();
-    currentSpeechAudio.currentTime = 0;
-    currentSpeechAudio = null;
-  }
-
-  if (currentSpeechUrl) {
-    URL.revokeObjectURL(currentSpeechUrl);
-    currentSpeechUrl = null;
-  }
-
-  $('voiceStatus').textContent = 'تم إيقاف القراءة.';
-};
 
 
 
