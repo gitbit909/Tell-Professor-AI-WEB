@@ -309,7 +309,7 @@ button{cursor:pointer}
   <button class="tool" data-mode="Study">▤ المذاكرة</button>
   <button class="tool" data-mode="Summary">☷ التلخيص</button>
   <button class="tool" data-mode="Code">⌘ البرمجة</button>
-  <button class="tool" data-mode="Vision">▧ تحليل الصور</button>
+  <button class="tool" data-mode="Vision">▧ تحليل الصور</button>\n  <button class="tool" data-mode="ImageGen">🎨 إنشاء الصور</button>
 <button class="tool" id="openVoiceTP" type="button">
   🎧 تحدث مع TP مباشرة
 </button>
@@ -394,7 +394,7 @@ button{cursor:pointer}
     <button id="analyze" class="btn primary">تحليل الصورة</button>
   </div>
 
-  <div id="chatBox" class="composer">
+  <div id="imageGenBox" class="imagebox hidden">\n    <b>🎨 إنشاء الصور بالذكاء الاصطناعي</b>\n    <p class="muted">اكتب وصف الصورة التي تريد إنشاءها. حدود الاستخدام والتكلفة تعتمد على حساب Gemini.</p>\n    <textarea id="imageGenPrompt" class="field" rows="4" maxlength="1500" placeholder="مثال: مدينة مستقبلية وقت الغروب بأسلوب سينمائي..."></textarea>\n    <label class="muted" for="imageGenRatio">أبعاد الصورة</label>\n    <select id="imageGenRatio" class="field"><option value="1:1">مربعة 1:1</option><option value="16:9">أفقية 16:9</option><option value="9:16">رأسية 9:16</option><option value="4:3">أفقية 4:3</option><option value="3:4">رأسية 3:4</option></select>\n    <button id="generateImage" class="btn primary" type="button">إنشاء الصورة</button>\n    <div id="generatedImageResult" style="margin-top:16px"></div>\n  </div>\n\n  <div id="chatBox" class="composer">
     <textarea id="prompt" placeholder="اكتب سؤالك هنا..." rows="3"></textarea>
 
     <div class="row" style="justify-content:space-between;align-items:center;gap:8px;margin-top:9px">
@@ -452,7 +452,7 @@ let quotaLeft=3;
 let currentConversationId=null;
 let conversationSaveTimer=null;
 
-const API_URL='/api';
+const API_URL='/api';\nconst IMAGE_GENERATION_URL='/api/generate-image';
 
 // Identify the official developer only when the authenticated Firebase account matches.
 const TP_OFFICIAL_DEVELOPER_EMAIL='almoatasemballhalmslmy@gmail.com';
@@ -1034,7 +1034,13 @@ async function sendChat(){
   }
 }
 
-$('attachFileButton').onclick=()=>$('chatFileInput').click();
+
+$('generateImage').onclick=async()=>{
+ const prompt=$('imageGenPrompt').value.trim();if(!prompt)return note('اكتب وصف الصورة أولاً.');if(busy)return;
+ busy=true;const button=$('generateImage'),result=$('generatedImageResult');button.disabled=true;button.textContent='جارٍ إنشاء الصورة...';result.textContent='جارٍ إنشاء الصورة، قد يستغرق ذلك بعض الوقت...';
+ try{if(!user)throw new Error('سجّل الدخول أولاً.');const token=await user.getIdToken(true);const response=await fetch(IMAGE_GENERATION_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,prompt,aspectRatio:$('imageGenRatio').value})});const data=await response.json();if(!response.ok||!data.success)throw new Error(data.error||data.details||'تعذر إنشاء الصورة.');const src='data:'+(data.mimeType||'image/png')+';base64,'+data.imageData;result.innerHTML='';const img=document.createElement('img');img.src=src;img.alt='صورة منشأة بالذكاء الاصطناعي';img.style.cssText='display:block;width:100%;max-width:720px;height:auto;border-radius:16px;border:1px solid var(--line);margin:0 auto';result.appendChild(img);const link=document.createElement('a');link.href=src;link.download='tp-generated-image.png';link.className='btn primary';link.textContent='⬇ حفظ الصورة';link.style.marginTop='12px';link.style.display='inline-flex';result.appendChild(link);}catch(error){result.textContent='تعذر إنشاء الصورة: '+error.message;}finally{busy=false;button.disabled=false;button.textContent='إنشاء الصورة';}
+};
+\n$('attachFileButton').onclick=()=>$('chatFileInput').click();
 
 $('chatFileInput').onchange=event=>{
   const file=event.target.files && event.target.files[0];
@@ -1660,12 +1666,14 @@ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=async()=>{
   );
 
   const vision=currentMode==='Vision';
+  const imageGen=currentMode==='ImageGen';
   $('voiceTPBox').classList.add('hidden');
-  $('messages').classList.remove('hidden');
+  $('messages').classList.toggle('hidden',imageGen);
   $('visionBox').classList.toggle('hidden',!vision);
-  $('chatBox').classList.toggle('hidden',vision);
-  $('welcome').classList.toggle('hidden',vision);
-
+  $('imageGenBox').classList.toggle('hidden',!imageGen);
+  $('chatBox').classList.toggle('hidden',vision||imageGen);
+  $('welcome').classList.toggle('hidden',vision||imageGen);
+  if(imageGen) $('generatedImageResult').innerHTML='';
   $('prompt').placeholder='اكتب سؤالك في '+b.textContent.trim();
   await loadConversations(false);
 });
