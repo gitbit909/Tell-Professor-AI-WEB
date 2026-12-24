@@ -355,7 +355,10 @@ async function handleVoiceSession(request, env) {
           newSessionExpireTime: new Date(now + 2 * 60 * 1000).toISOString(),
           fieldMask: "model,generationConfig,systemInstruction,inputAudioTranscription,outputAudioTranscription",
           bidiGenerateContentSetup: {
-            model: "models/" + GEMINI_LIVE_MODEL
+            model: "models/" + GEMINI_LIVE_MODEL,
+            generationConfig: {
+              responseModalities: ["AUDIO"]
+            }
           }
         })
       }
