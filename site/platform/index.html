@@ -1433,7 +1433,14 @@ $('startVoiceTP').onclick = async () => {
           reject(new Error('أغلق Gemini الاتصال قبل اكتمال الإعداد. رمز الإغلاق: ' + event.code));
         } else if (!tpVoiceManuallyEnded) {
           tpVoiceSetupReady = false;
-          status.textContent = 'انقطع اتصال Gemini Live. ابدأ مكالمة جديدة.';
+          const closeInfo = ' (code: ' + event.code +
+            (event.reason ? ', reason: ' + event.reason : '') + ')';
+          console.warn('Gemini Live WebSocket closed:', {
+            code: event.code,
+            reason: event.reason,
+            wasClean: event.wasClean
+          });
+          status.textContent = 'انقطع اتصال Gemini Live' + closeInfo + '. ابدأ مكالمة جديدة.';
           start.disabled = false;
           end.disabled = true;
         }
