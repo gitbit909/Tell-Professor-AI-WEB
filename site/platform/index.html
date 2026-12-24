@@ -345,11 +345,12 @@ button{cursor:pointer}
 
 <div id="voiceTPBox" class="imagebox hidden">
   <h2>🎧 تحدث مع TP مباشرة</h2>
-  <p class="muted">مكالمة صوتية مباشرة مع TP. اضغط بدء المكالمة وابدأ الكلام.</p>
+  <p class="muted">محادثة صوتية مباشرة ثنائية الاتجاه مع TP. يمكنك التحدث والمقاطعة بشكل طبيعي أثناء الرد.</p>
 
   <div id="voiceTPStatus" class="muted" style="margin:15px 0">
     جاهز لبدء المكالمة.
   </div>
+  <audio id="voiceTPAudio" autoplay playsinline style="display:none"></audio>
 
   <button id="startVoiceTP" class="btn primary" type="button">
     📞 بدء المكالمة
@@ -1090,11 +1091,12 @@ $('stopRead').onclick = () => {
 
 
 
-let tpVoiceConversation = null;
+let tpVoiceSession = null;
+let tpVoiceMediaStream = null;
+let tpVoiceReceiveTask = null;
 
 $('openVoiceTP').onclick = () => {
   closeDrawer();
-
   $('welcome').classList.add('hidden');
   $('visionBox').classList.add('hidden');
   $('chatBox').classList.add('hidden');
@@ -1109,13 +1111,14 @@ $('startVoiceTP').onclick = async () => {
   const status = $('voiceTPStatus');
   const start = $('startVoiceTP');
   const end = $('endVoiceTP');
+  const audioElement = $('voiceTPAudio');
 
   if (!user) {
     status.textContent = 'سجّل الدخول أولاً.';
     return;
   }
 
-  if (tpVoiceConversation) {
+  if (tpVoiceSession) {
     status.textContent = 'المكالمة متصلة بالفعل.';
     return;
   }
@@ -1126,18 +1129,24 @@ $('startVoiceTP').onclick = async () => {
 
   try {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      throw new Error('المتصفح لا يدعم تشغيل الميكروفون. افتح الموقع عبر HTTPS.');
+      throw new Error('المتصفح لا يدعم الميكروفون. افتح الموقع عبر HTTPS.');
     }
 
-    const micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    micStream.getTracks().forEach(track => track.stop());
+    tpVoiceMediaStream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true
+      },
+      video: false
+    });
 
-    status.textContent = 'جارٍ إنشاء جلسة TP الصوتية...';
-    const token = await user.getIdToken(true);
+    status.textContent = 'جارٍ إنشاء جلسة Gemini Live Duplex...';
+    const firebaseToken = await user.getIdToken(true);
     const response = await fetch('/api/voice-session', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token })
+      body: JSON.stringify({ token: firebaseToken })
     });
 
     let data;
@@ -1147,57 +1156,109 @@ $('startVoiceTP').onclick = async () => {
       throw new Error('الخادم أعاد استجابة غير مفهومة عند إنشاء الجلسة.');
     }
 
-    if (!response.ok || !data || !data.success || !data.signedUrl) {
+    if (!response.ok || !data || !data.success ||
+        !data.interactionId || !data.authToken) {
       const detail = data && data.details
-        ? ' | التفاصيل: ' + JSON.stringify(data.details)
+        ? ' | التفاصيل: ' + data.details
         : '';
-      throw new Error(((data && (data.error || data.message)) || 'تعذر إنشاء جلسة TP الصوتية.') + detail);
+      throw new Error(
+        ((data && (data.error || data.message)) ||
+          'تعذر إنشاء جلسة Gemini Live.') + detail
+      );
     }
 
-    status.textContent = 'جارٍ الاتصال بـ TP...';
-    const { Conversation } = await import('https://esm.sh/@elevenlabs/client');
+    status.textContent = 'جارٍ الاتصال الصوتي المباشر...';
 
-    tpVoiceConversation = await Conversation.startSession({
-      signedUrl: data.signedUrl,
-      onConnect: () => {
-        status.textContent = '🟢 متصل — اتكلم مع TP الآن.';
-        start.disabled = true;
-        end.disabled = false;
-      },
-      onDisconnect: () => {
-        status.textContent = 'انتهت المكالمة.';
-        start.disabled = false;
-        end.disabled = true;
-        tpVoiceConversation = null;
-      },
-      onError: error => {
-        status.textContent = 'خطأ في المكالمة: ' + String(error);
-        console.error('TP Voice Error:', error);
-      },
-      onMessage: message => console.log('TP Voice:', message)
+    const { GoogleGenAI, InteractionWebRTCTransport } =
+      await import('https://esm.sh/@google/genai@3.11.0');
+
+    const clientAi = new GoogleGenAI({
+      apiKey: data.authToken,
+      apiVersion: 'v1beta'
     });
 
-    if (tpVoiceConversation) end.disabled = false;
+    const transport = new InteractionWebRTCTransport({
+      mediaStream: tpVoiceMediaStream,
+      audioElement
+    });
+
+    tpVoiceSession = await clientAi.interactions.connect(
+      data.interactionId,
+      {
+        transport,
+        api_version: 'v1beta'
+      },
+      { timeout_ms: 30000 }
+    );
+
+    status.textContent = '🟢 متصل — تحدث مع TP الآن. يمكنك مقاطعته بشكل طبيعي.';
+    end.disabled = false;
+
+    tpVoiceReceiveTask = (async () => {
+      try {
+        for await (const event of tpVoiceSession.receive()) {
+          if (event.event_type === 'error') {
+            console.error('Gemini Live event error:', event.error);
+            status.textContent = 'خطأ من Gemini: ' +
+              (event.error?.message || 'تعذر استمرار المكالمة.');
+          } else if (event.event_type === 'interaction.completed') {
+            status.textContent = 'انتهت جلسة المكالمة.';
+            tpVoiceSession = null;
+            start.disabled = false;
+            end.disabled = true;
+            if (tpVoiceMediaStream) {
+              tpVoiceMediaStream.getTracks().forEach(track => track.stop());
+              tpVoiceMediaStream = null;
+            }
+          } else if (event.event_type === 'interaction.requires_reconnection') {
+            status.textContent = 'الاتصال يحتاج إلى إعادة إنشاء؛ أنهِ المكالمة وابدأ من جديد.';
+          }
+        }
+      } catch (receiveError) {
+        console.error('Gemini Live receive loop:', receiveError);
+        if (tpVoiceSession) {
+          status.textContent = 'انقطع استقبال الصوت: ' +
+            String(receiveError.message || receiveError);
+        }
+      }
+    })();
+
   } catch (error) {
-    console.error('TP Voice Start Error:', error);
-    status.textContent = 'تعذر بدء المكالمة: ' + String(error.message || error);
+    console.error('TP Live Duplex Start Error:', error);
+    status.textContent = 'تعذر بدء المكالمة: ' +
+      String(error.message || error);
     start.disabled = false;
     end.disabled = true;
-    tpVoiceConversation = null;
+    tpVoiceSession = null;
+
+    if (tpVoiceMediaStream) {
+      tpVoiceMediaStream.getTracks().forEach(track => track.stop());
+      tpVoiceMediaStream = null;
+    }
   }
 };
 
 $('endVoiceTP').onclick = async () => {
-  if (tpVoiceConversation) {
+  const status = $('voiceTPStatus');
+
+  if (tpVoiceSession) {
     try {
-      await tpVoiceConversation.endSession();
+      await tpVoiceSession.complete();
     } catch (error) {
-      console.warn('End call:', error);
+      console.warn('End Gemini Live session:', error);
     }
   }
 
-  tpVoiceConversation = null;
-  $('voiceTPStatus').textContent = 'تم إنهاء المكالمة.';
+  tpVoiceSession = null;
+
+  if (tpVoiceMediaStream) {
+    tpVoiceMediaStream.getTracks().forEach(track => track.stop());
+    tpVoiceMediaStream = null;
+  }
+
+  $('voiceTPAudio').pause();
+  $('voiceTPAudio').srcObject = null;
+  status.textContent = 'تم إنهاء المكالمة.';
   $('startVoiceTP').disabled = false;
   $('endVoiceTP').disabled = true;
 };
