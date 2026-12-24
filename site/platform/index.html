@@ -1102,6 +1102,7 @@ let tpVoiceSetupReady = false;
 let tpVoiceNextPlayTime = 0;
 let tpVoicePlayingNodes = new Set();
 let tpVoiceManuallyEnded = false;
+let tpVoiceLastServerMessage = '';
 
 function tpBytesToBase64(bytes) {
   let binary = '';
@@ -1326,7 +1327,10 @@ $('startVoiceTP').onclick = async () => {
       const timeout = setTimeout(() => {
         if (!settled) {
           settled = true;
-          reject(new Error('انتهت مهلة الاتصال بـ Gemini Live.'));
+          const lastInfo = tpVoiceLastServerMessage
+            ? ' آخر رسالة من Gemini: ' + tpVoiceLastServerMessage
+            : ' لم تصل أي رسالة من Gemini بعد إرسال إعداد الاتصال.';
+          reject(new Error('انتهت مهلة الاتصال بـ Gemini Live.' + lastInfo));
         }
       }, 30000);
 
@@ -1359,8 +1363,13 @@ $('startVoiceTP').onclick = async () => {
 
       socket.onmessage = event => {
         let message;
-        try { message = JSON.parse(event.data); }
-        catch (_) { return; }
+        try {
+          message = JSON.parse(event.data);
+          tpVoiceLastServerMessage = JSON.stringify(message).slice(0, 700);
+        } catch (_) {
+          tpVoiceLastServerMessage = String(event.data || 'وصلت رسالة غير نصية').slice(0, 300);
+          return;
+        }
 
         if (message.setupComplete && !settled) {
           settled = true;
@@ -1430,7 +1439,11 @@ $('startVoiceTP').onclick = async () => {
         if (!settled) {
           settled = true;
           clearTimeout(timeout);
-          reject(new Error('أغلق Gemini الاتصال قبل اكتمال الإعداد. رمز الإغلاق: ' + event.code));
+          const lastInfo = tpVoiceLastServerMessage
+            ? ' آخر رسالة من Gemini: ' + tpVoiceLastServerMessage
+            : ' لم تصل أي رسالة من Gemini قبل إغلاق الاتصال.';
+          reject(new Error('أُغلق اتصال Gemini قبل اكتمال الإعداد. الرمز: ' +
+            event.code + (event.reason ? '، السبب: ' + event.reason : '') + '.' + lastInfo));
         } else if (!tpVoiceManuallyEnded) {
           tpVoiceSetupReady = false;
           const closeInfo = ' (code: ' + event.code +
