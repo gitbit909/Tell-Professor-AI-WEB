@@ -1659,6 +1659,8 @@ $('analyze').onclick=async()=>{
   if(busy)return;
 
   busy=true;
+  const visionQuestion=$('imagePrompt').value||'اشرح محتوى الصورة';
+  add('user','تحليل صورة: '+visionQuestion);
   let out=add('ai','جارٍ تحليل الصورة...');
 
   try{
@@ -1669,8 +1671,6 @@ $('analyze').onclick=async()=>{
       r.readAsDataURL(selectedImage);
     });
 
-    const visionQuestion=$('imagePrompt').value||'اشرح محتوى الصورة';
-    add('user','تحليل صورة: '+visionQuestion);
     let d=await api('analyzeImage',{
       imageData:dataUrl,
       question:visionQuestion
