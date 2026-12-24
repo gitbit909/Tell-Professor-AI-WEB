@@ -395,7 +395,27 @@ async function handleVoiceSession(request, env) {
    MAIN WORKER
 ================================ */
 
-export default {
+
+/* Gemini image generation endpoint */
+async function handleImageGeneration(request, env) {
+  if(request.method!=="POST") return jsonResponse({success:false,error:"Method not allowed"},405);
+  if(!env?.GEMINI_API_KEY) return jsonResponse({success:false,error:"مفتاح Gemini غير مضبوط في Cloudflare."},500);
+  try {
+    const body=await readJson(request),token=String(body.token||"").trim(),prompt=String(body.prompt||"").trim();
+    const ratios=["1:1","3:4","4:3","9:16","16:9"],ratio=ratios.includes(body.aspectRatio)?body.aspectRatio:"1:1";
+    if(!token) return jsonResponse({success:false,error:"سجّل الدخول أولاً."},401);
+    if(!(await verifyFirebaseToken(token))) return jsonResponse({success:false,error:"انتهت جلسة الدخول. سجّل الدخول مجددًا."},401);
+    if(!prompt) return jsonResponse({success:false,error:"اكتب وصف الصورة أولاً."},400);
+    if(prompt.length>1500) return jsonResponse({success:false,error:"وصف الصورة طويل جدًا؛ الحد 1500 حرف."},400);
+    const upstream=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent",{method:"POST",headers:{"x-goog-api-key":env.GEMINI_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({contents:[{role:"user",parts:[{text:"Create one high-quality image from this description: "+prompt}]}],generationConfig:{responseModalities:["IMAGE"],imageConfig:{aspectRatio:ratio}}})});
+    const data=await upstream.json();
+    if(!upstream.ok){console.error("Gemini image error:",JSON.stringify(data).slice(0,1200));return jsonResponse({success:false,error:"تعذر إنشاء الصورة من Gemini.",details:(data.error?.message||"Gemini request failed").slice(0,400)},502);}
+    const part=(data.candidates?.[0]?.content?.parts||[]).find(x=>x.inlineData?.data);
+    if(!part)return jsonResponse({success:false,error:"لم يُرجع Gemini صورة. جرّب وصفًا آخر.",details:data.promptFeedback?.blockReason||data.candidates?.[0]?.finishReason||""},502);
+    return jsonResponse({success:true,mimeType:part.inlineData.mimeType||"image/png",imageData:part.inlineData.data});
+  }catch(error){console.error("Image generation error:",error);return jsonResponse({success:false,error:"حدث خطأ أثناء إنشاء الصورة: "+String(error.message||error)},500);}
+}
+\nexport default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
@@ -420,7 +440,7 @@ export default {
     }
 
     // Main AI API
-    if (path === "/api" || path.startsWith("/api/")) {
+    if (path === "/api/generate-image") return handleImageGeneration(request, env);\n\n    if (path === "/api" || path.startsWith("/api/")) {
       return handleApi(request);
     }
 
