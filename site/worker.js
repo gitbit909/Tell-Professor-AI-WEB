@@ -441,7 +441,9 @@ export default {
     }
 
     // Main AI API
-    if (path === "/api/generate-image") return handleImageGeneration(request, env);\n\n    if (path === "/api" || path.startsWith("/api/")) {
+    if (path === "/api/generate-image") return handleImageGeneration(request, env);
+
+    if (path === "/api" || path.startsWith("/api/")) {
       return handleApi(request);
     }
 
