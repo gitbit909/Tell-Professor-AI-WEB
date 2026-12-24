@@ -1361,13 +1361,26 @@ $('startVoiceTP').onclick = async () => {
         }));
       };
 
-      socket.onmessage = event => {
+      socket.onmessage = async event => {
         let message;
         try {
-          message = JSON.parse(event.data);
+          let rawData = event.data;
+          if (rawData instanceof Blob) {
+            rawData = await rawData.text();
+          } else if (rawData instanceof ArrayBuffer) {
+            rawData = new TextDecoder().decode(rawData);
+          } else if (ArrayBuffer.isView(rawData)) {
+            rawData = new TextDecoder().decode(rawData);
+          }
+          if (typeof rawData !== 'string') {
+            throw new Error('نوع رسالة Gemini غير مدعوم: ' + Object.prototype.toString.call(rawData));
+          }
+          message = JSON.parse(rawData);
           tpVoiceLastServerMessage = JSON.stringify(message).slice(0, 700);
-        } catch (_) {
-          tpVoiceLastServerMessage = String(event.data || 'وصلت رسالة غير نصية').slice(0, 300);
+        } catch (parseError) {
+          tpVoiceLastServerMessage = 'تعذر تحليل رسالة Gemini: ' +
+            (parseError && parseError.message ? parseError.message : String(parseError));
+          console.warn('Gemini Live message parse error:', parseError);
           return;
         }
 
