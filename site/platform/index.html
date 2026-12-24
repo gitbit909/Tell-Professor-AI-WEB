@@ -789,6 +789,8 @@ async function saveCurrentConversation(){
     currentConversationId=makeConversationId();
   }
 
+  const conversationMode=currentMode;
+  const conversationId=currentConversationId;
   const messages=currentMessages();
   const first=messages.find(m=>m.role==='user');
   const title=(first?first.text:'محادثة جديدة').slice(0,70);
@@ -796,13 +798,14 @@ async function saveCurrentConversation(){
   try{
     await api('saveConversation',{
       conversation:{
-        id:currentConversationId,
+        id:conversationId,
+        mode:conversationMode,
         title,
         messages
       }
     });
 
-    await loadConversations(false);
+    if(currentMode===conversationMode) await loadConversations(false);
   }catch(e){
     console.warn('Conversation save:',e.message);
   }
@@ -819,10 +822,12 @@ async function loadConversations(showError=true){
     const data=await api('listConversations');
     host.innerHTML='';
 
-    const items=data.conversations||[];
+    const items=(data.conversations||[]).filter(item=>
+      (item.mode||'Chat')===currentMode
+    );
 
     if(!items.length){
-      host.textContent='لا توجد محادثات محفوظة بعد.';
+      host.textContent='لا توجد محادثات محفوظة في هذه الميزة بعد.';
       return;
     }
 
@@ -834,7 +839,7 @@ async function loadConversations(showError=true){
       open.className='btn ghost mini';
       open.textContent=item.title||'محادثة بدون عنوان';
       open.title='فتح المحادثة';
-      open.onclick=()=>openConversation(item.id);
+      open.onclick=()=>openConversation(item.id,item.mode||'Chat');
 
       const rename=document.createElement('button');
       rename.className='btn ghost mini';
@@ -888,27 +893,30 @@ async function loadConversations(showError=true){
   }
 }
 
-async function openConversation(id){
+async function openConversation(id,mode='Chat'){
   closeDrawer();
 
   try{
     const data=await api('getConversation',{id});
+    const conversation=data.conversation||{};
+    const savedMode=conversation.mode||mode||'Chat';
 
     $('messages').innerHTML='';
     currentConversationId=id;
+    currentMode=savedMode;
 
-    (data.conversation.messages||[]).forEach(m=>
+    (conversation.messages||[]).forEach(m=>
       add(m.role==='user'?'user':'assistant',m.text||'')
     );
 
+    const vision=currentMode==='Vision';
     $('welcome').classList.add('hidden');
-    $('visionBox').classList.add('hidden');
-    $('chatBox').classList.remove('hidden');
-
-    currentMode='Chat';
+    $('visionBox').classList.toggle('hidden',!vision);
+    $('chatBox').classList.toggle('hidden',vision);
+    $('messages').classList.remove('hidden');
 
     document.querySelectorAll('[data-mode]').forEach(x=>
-      x.classList.toggle('active',x.dataset.mode==='Chat')
+      x.classList.toggle('active',x.dataset.mode===currentMode)
     );
   }catch(e){
     alert(e.message);
@@ -917,19 +925,22 @@ async function openConversation(id){
 
 $('newChat').onclick=()=>{
   closeDrawer();
+  clearTimeout(conversationSaveTimer);
   currentConversationId=null;
   $('messages').innerHTML='';
   $('prompt').value='';
 
-  $('welcome').classList.remove('hidden');
-  $('visionBox').classList.add('hidden');
-  $('chatBox').classList.remove('hidden');
-
-  currentMode='Chat';
+  const vision=currentMode==='Vision';
+  $('welcome').classList.toggle('hidden',vision);
+  $('visionBox').classList.toggle('hidden',!vision);
+  $('chatBox').classList.toggle('hidden',vision);
+  $('messages').classList.remove('hidden');
 
   document.querySelectorAll('[data-mode]').forEach(x=>
-    x.classList.toggle('active',x.dataset.mode==='Chat')
+    x.classList.toggle('active',x.dataset.mode===currentMode)
   );
+
+  loadConversations(false);
 };
 
 async function sendChat(){
@@ -1592,23 +1603,35 @@ $('prompt').onkeydown=e=>{
   }
 };
 
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=async()=>{
+  const nextMode=b.dataset.mode;
+  if(nextMode===currentMode){
+    closeDrawer();
+    return;
+  }
+
+  clearTimeout(conversationSaveTimer);
+  await saveCurrentConversation();
   closeDrawer();
-  currentMode=b.dataset.mode;
+
+  currentMode=nextMode;
+  currentConversationId=null;
+  $('messages').innerHTML='';
+  $('prompt').value='';
 
   document.querySelectorAll('[data-mode]').forEach(x=>
     x.classList.toggle('active',x===b)
   );
 
-let vision=currentMode==='Vision';
-
-$('voiceTPBox').classList.add('hidden');
-$('messages').classList.remove('hidden');
-$('visionBox').classList.toggle('hidden',!vision);
-$('chatBox').classList.toggle('hidden',vision);
-$('welcome').classList.toggle('hidden',vision);
+  const vision=currentMode==='Vision';
+  $('voiceTPBox').classList.add('hidden');
+  $('messages').classList.remove('hidden');
+  $('visionBox').classList.toggle('hidden',!vision);
+  $('chatBox').classList.toggle('hidden',vision);
+  $('welcome').classList.toggle('hidden',vision);
 
   $('prompt').placeholder='اكتب سؤالك في '+b.textContent.trim();
+  await loadConversations(false);
 });
 
 $('imageFile').onchange=e=>{
@@ -1646,9 +1669,11 @@ $('analyze').onclick=async()=>{
       r.readAsDataURL(selectedImage);
     });
 
+    const visionQuestion=$('imagePrompt').value||'اشرح محتوى الصورة';
+    add('user','تحليل صورة: '+visionQuestion);
     let d=await api('analyzeImage',{
       imageData:dataUrl,
-      question:$('imagePrompt').value||'اشرح محتوى الصورة'
+      question:visionQuestion
     });
 
     out.textContent=d.reply||'تم التحليل.';
