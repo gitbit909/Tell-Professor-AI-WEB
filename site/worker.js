@@ -396,24 +396,79 @@ async function handleVoiceSession(request, env) {
 ================================ */
 
 
-/* Gemini image generation endpoint */
+/* Cloudflare Workers AI image generation endpoint */
 async function handleImageGeneration(request, env) {
-  if(request.method!=="POST") return jsonResponse({success:false,error:"Method not allowed"},405);
-  if(!env?.GEMINI_API_KEY) return jsonResponse({success:false,error:"مفتاح Gemini غير مضبوط في Cloudflare."},500);
+  if (request.method !== "POST") {
+    return jsonResponse({ success: false, error: "Method not allowed" }, 405);
+  }
+
+  if (!env?.AI || typeof env.AI.run !== "function") {
+    return jsonResponse({
+      success: false,
+      error: "ربط Workers AI غير موجود. تأكد من إضافة Binding باسم AI إلى Worker."
+    }, 500);
+  }
+
   try {
-    const body=await readJson(request),token=String(body.token||"").trim(),prompt=String(body.prompt||"").trim();
-    const ratios=["1:1","3:4","4:3","9:16","16:9"],ratio=ratios.includes(body.aspectRatio)?body.aspectRatio:"1:1";
-    if(!token) return jsonResponse({success:false,error:"سجّل الدخول أولاً."},401);
-    if(!(await verifyFirebaseToken(token))) return jsonResponse({success:false,error:"انتهت جلسة الدخول. سجّل الدخول مجددًا."},401);
-    if(!prompt) return jsonResponse({success:false,error:"اكتب وصف الصورة أولاً."},400);
-    if(prompt.length>1500) return jsonResponse({success:false,error:"وصف الصورة طويل جدًا؛ الحد 1500 حرف."},400);
-    const upstream=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent",{method:"POST",headers:{"x-goog-api-key":env.GEMINI_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({contents:[{role:"user",parts:[{text:"Create one high-quality image from this description: "+prompt}]}],generationConfig:{responseModalities:["IMAGE"],imageConfig:{aspectRatio:ratio}}})});
-    const data=await upstream.json();
-    if(!upstream.ok){console.error("Gemini image error:",JSON.stringify(data).slice(0,1200));return jsonResponse({success:false,error:"تعذر إنشاء الصورة من Gemini.",details:(data.error?.message||"Gemini request failed").slice(0,400)},502);}
-    const part=(data.candidates?.[0]?.content?.parts||[]).find(x=>x.inlineData?.data);
-    if(!part)return jsonResponse({success:false,error:"لم يُرجع Gemini صورة. جرّب وصفًا آخر.",details:data.promptFeedback?.blockReason||data.candidates?.[0]?.finishReason||""},502);
-    return jsonResponse({success:true,mimeType:part.inlineData.mimeType||"image/png",imageData:part.inlineData.data});
-  }catch(error){console.error("Image generation error:",error);return jsonResponse({success:false,error:"حدث خطأ أثناء إنشاء الصورة: "+String(error.message||error)},500);}
+    const body = await readJson(request);
+    const token = String(body.token || "").trim();
+    const prompt = String(body.prompt || "").trim();
+
+    if (!token) {
+      return jsonResponse({ success: false, error: "سجّل الدخول أولاً." }, 401);
+    }
+
+    if (!(await verifyFirebaseToken(token))) {
+      return jsonResponse({
+        success: false,
+        error: "انتهت جلسة الدخول. سجّل الدخول مجددًا."
+      }, 401);
+    }
+
+    if (!prompt) {
+      return jsonResponse({ success: false, error: "اكتب وصف الصورة أولاً." }, 400);
+    }
+
+    if (prompt.length > 1500) {
+      return jsonResponse({
+        success: false,
+        error: "وصف الصورة طويل جدًا؛ الحد 1500 حرف."
+      }, 400);
+    }
+
+    const result = await env.AI.run(
+      "@cf/black-forest-labs/flux-1-schnell",
+      {
+        prompt,
+        steps: 4
+      }
+    );
+
+    if (!result || !result.image || typeof result.image !== "string") {
+      console.error("Workers AI returned no image:", JSON.stringify(result).slice(0, 1000));
+      return jsonResponse({
+        success: false,
+        error: "لم يُرجع FLUX صورة. حاول مرة أخرى."
+      }, 502);
+    }
+
+    return jsonResponse({
+      success: true,
+      provider: "cloudflare-workers-ai",
+      model: "@cf/black-forest-labs/flux-1-schnell",
+      mimeType: "image/jpeg",
+      imageData: result.image
+    });
+  } catch (error) {
+    const message = String(error?.message || error);
+    console.error("FLUX image generation error:", message);
+
+    return jsonResponse({
+      success: false,
+      error: "تعذر إنشاء الصورة باستخدام FLUX.",
+      details: message.slice(0, 400)
+    }, 502);
+  }
 }
 
 export default {
