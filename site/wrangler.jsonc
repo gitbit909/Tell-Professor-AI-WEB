@@ -17,5 +17,12 @@
   },
   "ai": {
     "binding": "AI"
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "IMAGE_USAGE_DB",
+      "database_name": "tp-image-usage",
+      "database_id": "a4fdccec-895e-4285-b619-5c0138bcff6f"
+    }
+  ]
 }
