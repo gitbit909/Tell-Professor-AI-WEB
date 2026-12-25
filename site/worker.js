@@ -499,6 +499,20 @@ async function handleImageGeneration(request, env) {
     }
     const message = String(error?.message || error);
     console.error("FLUX.2 image generation error:", message);
+    const normalizedMessage = message.toLowerCase();
+    const dailyQuotaExceeded =
+      normalizedMessage.includes("daily free allocation") ||
+      normalizedMessage.includes("used up your daily") ||
+      normalizedMessage.includes("neurons") ||
+      normalizedMessage.includes("4006") ||
+      normalizedMessage.includes("3036");
+    if (dailyQuotaExceeded) {
+      return jsonResponse({
+        success: false,
+        code: "DAILY_QUOTA_EXHAUSTED",
+        error: "تم انتهاء الحصة اليومية المجانية لتوليد الصور. حاول مرة أخرى بعد تجديد الحصة."
+      }, 429);
+    }
     return jsonResponse({ success: false, error: "تعذر إنشاء الصورة باستخدام FLUX.2.", details: message.slice(0, 400) }, 502);
   }
 }
