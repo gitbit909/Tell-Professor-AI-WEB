@@ -298,11 +298,8 @@ async function verifyFirebaseToken(token) {
 
   const data = await response.json();
 
-  return !!(
-    data &&
-    Array.isArray(data.users) &&
-    data.users.length > 0
-  );
+  if (!data || !Array.isArray(data.users) || !data.users.length) return null;
+  return { uid: String(data.users[0].localId || "") || null };
 }
 
 /* ================================
@@ -398,118 +395,111 @@ async function handleVoiceSession(request, env) {
 
 /* Cloudflare Workers AI image generation endpoint */
 async function handleImageGeneration(request, env) {
-  if (request.method !== "POST") {
-    return jsonResponse({ success: false, error: "Method not allowed" }, 405);
-  }
+  if (request.method !== "POST") return jsonResponse({ success: false, error: "Method not allowed" }, 405);
+  if (!env?.AI || typeof env.AI.run !== "function") return jsonResponse({ success: false, error: "ربط Workers AI غير موجود. تأكد من إضافة Binding باسم AI إلى Worker." }, 500);
+  if (!env?.IMAGE_USAGE_DB) return jsonResponse({ success: false, error: "قاعدة بيانات عداد الصور غير مربوطة. تحقق من إعداد D1 باسم IMAGE_USAGE_DB." }, 500);
 
-  if (!env?.AI || typeof env.AI.run !== "function") {
-    return jsonResponse({
-      success: false,
-      error: "ربط Workers AI غير موجود. تأكد من إضافة Binding باسم AI إلى Worker."
-    }, 500);
-  }
-
+  let reservedUid = null;
   try {
     const body = await readJson(request);
     const token = String(body.token || "").trim();
     const originalPrompt = String(body.prompt || "").trim();
+    if (!token) return jsonResponse({ success: false, error: "سجّل الدخول أولاً." }, 401);
+    const auth = await verifyFirebaseToken(token);
+    if (!auth?.uid) return jsonResponse({ success: false, error: "انتهت جلسة الدخول. سجّل الدخول مجددًا." }, 401);
+    if (!originalPrompt) return jsonResponse({ success: false, error: "اكتب وصف الصورة أولاً." }, 400);
+    if (originalPrompt.length > 1500) return jsonResponse({ success: false, error: "وصف الصورة طويل جدًا؛ الحد 1500 حرف." }, 400);
 
-    if (!token) {
-      return jsonResponse({ success: false, error: "سجّل الدخول أولاً." }, 401);
+    let isPlus = false;
+    try {
+      const subResponse = await fetch(GAS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "subscriptionInfo", token }),
+        redirect: "follow"
+      });
+      if (subResponse.ok) {
+        const subData = await subResponse.json();
+        isPlus = subData?.isPlus === true;
+      }
+    } catch (subscriptionError) {
+      console.warn("Subscription lookup unavailable; applying free image limit.");
     }
 
-    if (!(await verifyFirebaseToken(token))) {
-      return jsonResponse({
-        success: false,
-        error: "انتهت جلسة الدخول. سجّل الدخول مجددًا."
-      }, 401);
+    await env.IMAGE_USAGE_DB.prepare(
+      "CREATE TABLE IF NOT EXISTS image_usage (uid TEXT PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"
+    ).run();
+
+    let freeImagesRemaining = null;
+    if (!isPlus) {
+      const reservation = await env.IMAGE_USAGE_DB.prepare(
+        "INSERT INTO image_usage (uid, count, updated_at) VALUES (?, 1, CURRENT_TIMESTAMP) ON CONFLICT(uid) DO UPDATE SET count = count + 1, updated_at = CURRENT_TIMESTAMP WHERE count < 10 RETURNING count"
+      ).bind(auth.uid).first();
+      if (!reservation) {
+        const current = await env.IMAGE_USAGE_DB.prepare("SELECT count FROM image_usage WHERE uid = ?").bind(auth.uid).first();
+        return jsonResponse({
+          success: false,
+          code: "IMAGE_LIMIT_REACHED",
+          error: "انتهت الصور المجانية العشر لهذا الحساب. اشترك في Professor Plus لمتابعة إنشاء الصور.",
+          freeImagesRemaining: 0,
+          used: Number(current?.count || 10)
+        }, 403);
+      }
+      reservedUid = auth.uid;
+      freeImagesRemaining = Math.max(0, 10 - Number(reservation.count || 0));
     }
 
-    if (!originalPrompt) {
-      return jsonResponse({ success: false, error: "اكتب وصف الصورة أولاً." }, 400);
-    }
-
-    if (originalPrompt.length > 1500) {
-      return jsonResponse({
-        success: false,
-        error: "وصف الصورة طويل جدًا؛ الحد 1500 حرف."
-      }, 400);
-    }
-
-    // Improve the user's prompt while preserving the requested subject and details.
-    // If the text model is unavailable, continue with a safe quality-focused fallback.
     let imagePrompt = originalPrompt;
     try {
       const improved = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
         messages: [
-          {
-            role: "system",
-            content: "You are an expert text-to-image prompt editor. Rewrite the user's request as one clear, detailed English image-generation prompt. Preserve the exact subject, intent, requested objects, relationships, style, and any constraints. Do not invent extra subjects, text, logos, or events. Improve specificity for composition, camera framing, lighting, materials, depth, color, and realism only where compatible with the request. Output only the final prompt, with no explanation."
-          },
-          {
-            role: "user",
-            content: originalPrompt
-          }
+          { role: "system", content: "You are an expert text-to-image prompt editor. Rewrite the user's request as one clear, detailed English image-generation prompt. Preserve the exact subject, intent, requested objects, relationships, style, and any constraints. Do not invent extra subjects, text, logos, or events. Improve specificity for composition, camera framing, lighting, materials, depth, color, and realism only where compatible with the request. Output only the final prompt, with no explanation." },
+          { role: "user", content: originalPrompt }
         ],
         max_tokens: 320,
         temperature: 0.25
       });
-
       const candidate = String(improved?.response || "").trim();
-      if (candidate && candidate.length >= 20 && candidate.length <= 3000) {
-        imagePrompt = candidate;
-      }
+      if (candidate && candidate.length >= 20 && candidate.length <= 3000) imagePrompt = candidate;
     } catch (promptError) {
       console.warn("Prompt enhancement unavailable; using original prompt:", String(promptError?.message || promptError));
     }
 
-    const dimensions = {
-      "1:1": [1024, 1024],
-      "16:9": [1280, 720],
-      "9:16": [720, 1280],
-      "4:3": [1024, 768],
-      "3:4": [768, 1024]
-    };
+    const dimensions = { "1:1": [1024, 1024], "16:9": [1280, 720], "9:16": [720, 1280], "4:3": [1024, 768], "3:4": [768, 1024] };
     const [width, height] = dimensions[String(body.aspectRatio || "1:1")] || dimensions["1:1"];
-
-    // FLUX.2 Klein 9B requires multipart input through the Workers AI binding.
     const form = new FormData();
     form.append("prompt", imagePrompt);
     form.append("width", String(width));
     form.append("height", String(height));
-
     const formResponse = new Response(form);
     const result = await env.AI.run("@cf/black-forest-labs/flux-2-klein-9b", {
-      multipart: {
-        body: formResponse.body,
-        contentType: formResponse.headers.get("content-type")
-      }
+      multipart: { body: formResponse.body, contentType: formResponse.headers.get("content-type") }
     });
+    if (!result?.image || typeof result.image !== "string") throw new Error("لم يُرجع FLUX.2 صورة. حاول مرة أخرى.");
 
-    if (!result || !result.image || typeof result.image !== "string") {
-      console.error("Workers AI returned no image:", JSON.stringify(result).slice(0, 1000));
-      return jsonResponse({
-        success: false,
-        error: "لم يُرجع FLUX.2 صورة. حاول مرة أخرى."
-      }, 502);
-    }
-
+    reservedUid = null;
     return jsonResponse({
       success: true,
       provider: "cloudflare-workers-ai",
       model: "@cf/black-forest-labs/flux-2-klein-9b",
       mimeType: "image/jpeg",
-      imageData: result.image
+      imageData: result.image,
+      freeImagesRemaining,
+      isPlus
     });
   } catch (error) {
+    if (reservedUid) {
+      try {
+        await env.IMAGE_USAGE_DB.prepare(
+          "UPDATE image_usage SET count = CASE WHEN count > 0 THEN count - 1 ELSE 0 END, updated_at = CURRENT_TIMESTAMP WHERE uid = ?"
+        ).bind(reservedUid).run();
+      } catch (refundError) {
+        console.error("Could not refund failed image reservation:", String(refundError?.message || refundError));
+      }
+    }
     const message = String(error?.message || error);
     console.error("FLUX.2 image generation error:", message);
-
-    return jsonResponse({
-      success: false,
-      error: "تعذر إنشاء الصورة باستخدام FLUX.2.",
-      details: message.slice(0, 400)
-    }, 502);
+    return jsonResponse({ success: false, error: "تعذر إنشاء الصورة باستخدام FLUX.2.", details: message.slice(0, 400) }, 502);
   }
 }
 
