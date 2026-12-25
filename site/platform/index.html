@@ -397,7 +397,7 @@ button{cursor:pointer}
 
   <div id="imageGenBox" class="imagebox hidden">
     <b>🎨 إنشاء الصور بالذكاء الاصطناعي</b>
-    <p class="muted">اكتب وصف الصورة التي تريد إنشاءها. حدود الاستخدام والتكلفة تعتمد على حساب Gemini.</p>
+    <p class="muted">اكتب وصف الصورة التي تريد إنشاءها. يستخدم FLUX.2 لإنشاء صور أكثر تفصيلاً، مع تحسين تلقائي للوصف قبل التوليد. تتوفر حصة مجانية يومية من Cloudflare AI.</p>
     <textarea id="imageGenPrompt" class="field" rows="4" maxlength="1500" placeholder="مثال: مدينة مستقبلية وقت الغروب بأسلوب سينمائي..."></textarea>
     <label class="muted" for="imageGenRatio">أبعاد الصورة</label>
     <select id="imageGenRatio" class="field"><option value="1:1">مربعة 1:1</option><option value="16:9">أفقية 16:9</option><option value="9:16">رأسية 9:16</option><option value="4:3">أفقية 4:3</option><option value="3:4">رأسية 3:4</option></select>
