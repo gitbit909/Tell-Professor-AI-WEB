@@ -1057,6 +1057,7 @@ $('generateImage').onclick=async()=>{
   const data=await response.json();
   if(!response.ok||!data.success){
    if(data.code==='IMAGE_LIMIT_REACHED'){$('subModal').classList.remove('hidden');result.textContent='انتهت الصور المجانية العشر لهذا الحساب. اشترك في Professor Plus لمتابعة إنشاء الصور.';return;}
+   if(data.code==='DAILY_QUOTA_EXHAUSTED'){result.textContent='تم انتهاء الحصة اليومية المجانية لتوليد الصور. حاول مرة أخرى بعد تجديد الحصة.';return;}
    throw new Error([data.error,data.details].filter(Boolean).join(' — ')||('تعذر إنشاء الصورة (HTTP '+response.status+').'));
   }
   const src='data:'+(data.mimeType||'image/png')+';base64,'+data.imageData;
