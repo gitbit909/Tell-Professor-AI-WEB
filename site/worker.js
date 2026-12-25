@@ -412,7 +412,7 @@ async function handleImageGeneration(request, env) {
   try {
     const body = await readJson(request);
     const token = String(body.token || "").trim();
-    const prompt = String(body.prompt || "").trim();
+    const originalPrompt = String(body.prompt || "").trim();
 
     if (!token) {
       return jsonResponse({ success: false, error: "سجّل الدخول أولاً." }, 401);
@@ -425,47 +425,89 @@ async function handleImageGeneration(request, env) {
       }, 401);
     }
 
-    if (!prompt) {
+    if (!originalPrompt) {
       return jsonResponse({ success: false, error: "اكتب وصف الصورة أولاً." }, 400);
     }
 
-    if (prompt.length > 1500) {
+    if (originalPrompt.length > 1500) {
       return jsonResponse({
         success: false,
         error: "وصف الصورة طويل جدًا؛ الحد 1500 حرف."
       }, 400);
     }
 
-    const result = await env.AI.run(
-      "@cf/black-forest-labs/flux-1-schnell",
-      {
-        prompt,
-        steps: 4
+    // Improve the user's prompt while preserving the requested subject and details.
+    // If the text model is unavailable, continue with a safe quality-focused fallback.
+    let imagePrompt = originalPrompt;
+    try {
+      const improved = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
+        messages: [
+          {
+            role: "system",
+            content: "You are an expert text-to-image prompt editor. Rewrite the user's request as one clear, detailed English image-generation prompt. Preserve the exact subject, intent, requested objects, relationships, style, and any constraints. Do not invent extra subjects, text, logos, or events. Improve specificity for composition, camera framing, lighting, materials, depth, color, and realism only where compatible with the request. Output only the final prompt, with no explanation."
+          },
+          {
+            role: "user",
+            content: originalPrompt
+          }
+        ],
+        max_tokens: 320,
+        temperature: 0.25
+      });
+
+      const candidate = String(improved?.response || "").trim();
+      if (candidate && candidate.length >= 20 && candidate.length <= 3000) {
+        imagePrompt = candidate;
       }
-    );
+    } catch (promptError) {
+      console.warn("Prompt enhancement unavailable; using original prompt:", String(promptError?.message || promptError));
+    }
+
+    const dimensions = {
+      "1:1": [1024, 1024],
+      "16:9": [1280, 720],
+      "9:16": [720, 1280],
+      "4:3": [1024, 768],
+      "3:4": [768, 1024]
+    };
+    const [width, height] = dimensions[String(body.aspectRatio || "1:1")] || dimensions["1:1"];
+
+    // FLUX.2 Klein 9B requires multipart input through the Workers AI binding.
+    const form = new FormData();
+    form.append("prompt", imagePrompt);
+    form.append("width", String(width));
+    form.append("height", String(height));
+
+    const formResponse = new Response(form);
+    const result = await env.AI.run("@cf/black-forest-labs/flux-2-klein-9b", {
+      multipart: {
+        body: formResponse.body,
+        contentType: formResponse.headers.get("content-type")
+      }
+    });
 
     if (!result || !result.image || typeof result.image !== "string") {
       console.error("Workers AI returned no image:", JSON.stringify(result).slice(0, 1000));
       return jsonResponse({
         success: false,
-        error: "لم يُرجع FLUX صورة. حاول مرة أخرى."
+        error: "لم يُرجع FLUX.2 صورة. حاول مرة أخرى."
       }, 502);
     }
 
     return jsonResponse({
       success: true,
       provider: "cloudflare-workers-ai",
-      model: "@cf/black-forest-labs/flux-1-schnell",
+      model: "@cf/black-forest-labs/flux-2-klein-9b",
       mimeType: "image/jpeg",
       imageData: result.image
     });
   } catch (error) {
     const message = String(error?.message || error);
-    console.error("FLUX image generation error:", message);
+    console.error("FLUX.2 image generation error:", message);
 
     return jsonResponse({
       success: false,
-      error: "تعذر إنشاء الصورة باستخدام FLUX.",
+      error: "تعذر إنشاء الصورة باستخدام FLUX.2.",
       details: message.slice(0, 400)
     }, 502);
   }
