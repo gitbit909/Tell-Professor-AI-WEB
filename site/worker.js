@@ -390,24 +390,25 @@ async function handleVoiceSession(request, env) {
 }
 
 /* ================================
-   CLŌD TEXT-TO-VIDEO
-   Free users: 1 video/day
-   Professor Plus: up to 3 videos/day while active
-   Fail closed: requires an explicitly configured free-tier model.
+   AGNES AI TEXT-TO-VIDEO
+   Agnes Video 2.5 Flash (720P)
+   App quota: Free 1/day; Professor Plus 3/day.
+   Provider promotion/limits may change.
 ================================ */
 async function handleVideoGeneration(request, env) {
   if (request.method !== "POST") return jsonResponse({ success: false, error: "Method not allowed" }, 405);
   if (!env?.IMAGE_USAGE_DB) return jsonResponse({ success: false, error: "قاعدة بيانات الاستخدام غير مربوطة." }, 500);
-  if (!env?.CLOD_API_KEY || !env?.CLOD_VIDEO_MODEL) {
+  if (!env?.AGNES_API_KEY) {
     return jsonResponse({
       success: false,
       code: "VIDEO_PROVIDER_NOT_CONFIGURED",
-      error: "خدمة الفيديو لم تُفعّل بعد. يلزم إعداد مفتاح CLōD واختيار نموذج مجاني مؤكد."
+      error: "مفتاح Agnes AI غير موجود في إعدادات Cloudflare."
     }, 503);
   }
 
+  const model = "agnes-video-2.5-flash";
   let reservedUid = null;
-  let usageDate = new Date().toISOString().slice(0, 10);
+  const usageDate = new Date().toISOString().slice(0, 10);
   try {
     const body = await readJson(request);
     const token = String(body.token || "").trim();
@@ -430,9 +431,7 @@ async function handleVideoGeneration(request, env) {
         const subData = await subResponse.json();
         isPlus = subData?.isPlus === true;
       }
-    } catch (_) {
-      // If subscription verification is unavailable, fail closed to the free allowance.
-    }
+    } catch (_) {}
 
     await env.IMAGE_USAGE_DB.prepare(
       "CREATE TABLE IF NOT EXISTS video_usage (uid TEXT NOT NULL, usage_date TEXT NOT NULL, count INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(uid, usage_date))"
@@ -451,7 +450,7 @@ async function handleVideoGeneration(request, env) {
         success: false,
         code: isPlus ? "PLUS_DAILY_LIMIT_REACHED" : "VIDEO_PLUS_REQUIRED",
         error: isPlus
-          ? "وصلت إلى الحد المجاني المتاح للفيديوهات اليوم. حاول غدًا."
+          ? "وصلت إلى الحد المتاح للفيديوهات اليوم. حاول غدًا."
           : "استخدمت فيديو اليوم المجاني. اشترك في Professor Plus لإنشاء المزيد اليوم.",
         used: Number(current?.count || dailyLimit),
         dailyLimit,
@@ -460,54 +459,68 @@ async function handleVideoGeneration(request, env) {
     }
     reservedUid = auth.uid;
 
-    const createResponse = await fetch("https://api.clod.io/v1/videos", {
+    const createResponse = await fetch("https://apihub.agnes-ai.com/v1/videos", {
       method: "POST",
       headers: {
-        "Authorization": "Bearer " + env.CLOD_API_KEY,
-        "Content-Type": "application/json",
-        "X-Clod-Strict": "true",
-        "Idempotency-Key": crypto.randomUUID()
+        "Authorization": "Bearer " + env.AGNES_API_KEY,
+        "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        model: env.CLOD_VIDEO_MODEL,
+        model,
         prompt,
-        duration: 5,
-        resolution: "704p"
+        mode: "text",
+        seconds: "5",
+        size: "720P",
+        n: 1
       })
     });
+
     const createText = await createResponse.text();
     let job;
-    try { job = JSON.parse(createText); } catch (_) { throw new Error("CLōD أعاد استجابة غير مفهومة عند بدء الفيديو."); }
-    if (!createResponse.ok || !job?.id) {
+    try { job = JSON.parse(createText); }
+    catch (_) { throw new Error("Agnes AI أعاد استجابة غير مفهومة عند بدء الفيديو."); }
+
+    if (!createResponse.ok) {
       const detail = String(job?.error?.message || job?.message || createText).slice(0, 300);
-      throw new Error("تعذر بدء إنشاء الفيديو في CLōD: " + detail);
+      throw new Error("Agnes AI رفض طلب الفيديو (" + createResponse.status + "): " + detail);
     }
 
-    let status = String(job.status || "queued");
-    for (let attempt = 0; attempt < 30 && (status === "queued" || status === "in_progress" || status === "processing"); attempt++) {
+    const videoId = String(job?.video_id || job?.data?.video_id || "");
+    if (!videoId) {
+      const detail = String(job?.message || job?.error?.message || "لم يتم إرجاع video_id.").slice(0, 250);
+      throw new Error("لم تبدأ Agnes AI إنشاء الفيديو: " + detail);
+    }
+
+    let status = String(job.status || job.data?.status || "queued").toLowerCase();
+    let videoUrl = String(job.url || job.data?.url || "");
+    for (let attempt = 0; attempt < 30 && !["completed", "failed", "error"].includes(status); attempt++) {
       await new Promise(resolve => setTimeout(resolve, 4000));
-      const pollResponse = await fetch("https://api.clod.io/v1/videos/" + encodeURIComponent(job.id), {
-        headers: { "Authorization": "Bearer " + env.CLOD_API_KEY }
+      const pollUrl = "https://apihub.agnes-ai.com/agnesapi?video_id=" +
+        encodeURIComponent(videoId) + "&model_name=" + encodeURIComponent(model);
+      const pollResponse = await fetch(pollUrl, {
+        headers: { "Authorization": "Bearer " + env.AGNES_API_KEY }
       });
       const pollText = await pollResponse.text();
       let polled;
-      try { polled = JSON.parse(pollText); } catch (_) { throw new Error("تعذر قراءة حالة الفيديو من CLōD."); }
-      if (!pollResponse.ok) throw new Error("تعذر متابعة إنشاء الفيديو في CLōD.");
+      try { polled = JSON.parse(pollText); }
+      catch (_) { throw new Error("تعذر قراءة حالة الفيديو من Agnes AI."); }
+      if (!pollResponse.ok) {
+        throw new Error("تعذر متابعة الفيديو من Agnes AI (" + pollResponse.status + ").");
+      }
       job = polled;
-      status = String(job.status || "");
-      if (status === "failed" || status === "error" || job.error) {
-        throw new Error(String(job.error?.message || job.message || "فشل إنشاء الفيديو."));
+      status = String(job.status || job.data?.status || "").toLowerCase();
+      videoUrl = String(job.url || job.data?.url || videoUrl);
+      if (job.error || status === "failed" || status === "error") {
+        throw new Error(String(job.error?.message || job.message || "فشل إنشاء الفيديو في Agnes AI."));
       }
     }
 
-    if (status !== "completed" && status !== "succeeded" && status !== "success") {
-      throw new Error("استغرق إنشاء الفيديو وقتًا أطول من المتوقع. حاول مرة أخرى لاحقًا.");
+    if (status !== "completed" || !videoUrl) {
+      throw new Error("لم يكتمل الفيديو في الوقت المحدد. حاول مرة أخرى لاحقًا.");
     }
 
-    const videoResponse = await fetch("https://api.clod.io/v1/videos/" + encodeURIComponent(job.id) + "/content", {
-      headers: { "Authorization": "Bearer " + env.CLOD_API_KEY }
-    });
-    if (!videoResponse.ok) throw new Error("اكتمل التوليد لكن تعذر استلام ملف الفيديو.");
+    const videoResponse = await fetch(videoUrl);
+    if (!videoResponse.ok) throw new Error("اكتمل التوليد لكن تعذر تنزيل ملف الفيديو.");
     reservedUid = null;
     return new Response(videoResponse.body, {
       status: 200,
@@ -516,7 +529,8 @@ async function handleVideoGeneration(request, env) {
         "Content-Type": videoResponse.headers.get("content-type") || "video/mp4",
         "Cache-Control": "no-store",
         "X-Video-Remaining": String(Math.max(0, dailyLimit - Number(reservation.count || 0))),
-        "X-Video-Plan": isPlus ? "plus" : "free"
+        "X-Video-Plan": isPlus ? "plus" : "free",
+        "X-Video-Provider": "Agnes-AI"
       }
     });
   } catch (error) {
@@ -528,7 +542,7 @@ async function handleVideoGeneration(request, env) {
       } catch (_) {}
     }
     const message = String(error?.message || error);
-    console.error("CLōD video generation error:", message);
+    console.error("Agnes AI video generation error:", message);
     return jsonResponse({ success: false, error: message.slice(0, 450) }, 502);
   }
 }
