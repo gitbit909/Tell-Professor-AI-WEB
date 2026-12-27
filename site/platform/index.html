@@ -408,7 +408,7 @@ button{cursor:pointer}
 
   <div id="videoGenBox" class="imagebox hidden">
     <b>🎬 إنشاء فيديو من وصف نصي</b>
-    <p class="muted">فيديو مجاني واحد يوميًا لكل حساب. عند طلب فيديو ثانٍ في اليوم، ستحتاج إلى Professor Plus. مشتركو Plus لديهم حتى 3 فيديوهات يوميًا ضمن الحصة المجانية المتاحة من مزوّد الخدمة.</p>
+    <p class="muted">فيديو واحد يوميًا للحساب المجاني، وحتى 3 فيديوهات يوميًا لمشتركي Professor Plus. إتاحة الفيديو المجانية تعتمد على العرض وحدود Agnes AI وقد تتغير.</p>
     <textarea id="videoGenPrompt" class="field" rows="4" maxlength="1200" placeholder="اكتب وصف الفيديو بالتفصيل: المشهد، الحركة، الإضاءة، والأسلوب..."></textarea>
     <button id="generateVideo" class="btn primary" type="button">إنشاء الفيديو</button>
     <div id="generatedVideoResult" style="margin-top:16px"></div>
@@ -1083,7 +1083,7 @@ $('generateVideo').onclick=async()=>{
     return;
    }
    if(errorData.code==='VIDEO_PROVIDER_NOT_CONFIGURED'){
-    throw new Error('ميزة الفيديو لم تُفعّل بعد؛ يلزم إعداد CLōD واختيار نموذج مجاني مؤكد.');
+    throw new Error('ميزة الفيديو لم تُفعّل بعد؛ تأكد من إعداد مفتاح Agnes AI في Cloudflare Secrets.');
    }
    throw new Error(errorData.error||'تعذر إنشاء الفيديو.');
   }
