@@ -464,7 +464,9 @@ async function handleVideoGeneration(request, env) {
       method: "POST",
       headers: {
         "Authorization": "Bearer " + env.CLOD_API_KEY,
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "X-Clod-Strict": "true",
+        "Idempotency-Key": crypto.randomUUID()
       },
       body: JSON.stringify({
         model: env.CLOD_VIDEO_MODEL,
