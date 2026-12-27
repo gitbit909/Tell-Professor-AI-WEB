@@ -388,6 +388,149 @@ async function handleVoiceSession(request, env) {
     }, 500);
   }
 }
+
+/* ================================
+   CLŌD TEXT-TO-VIDEO
+   Free users: 1 video/day
+   Professor Plus: up to 3 videos/day while active
+   Fail closed: requires an explicitly configured free-tier model.
+================================ */
+async function handleVideoGeneration(request, env) {
+  if (request.method !== "POST") return jsonResponse({ success: false, error: "Method not allowed" }, 405);
+  if (!env?.IMAGE_USAGE_DB) return jsonResponse({ success: false, error: "قاعدة بيانات الاستخدام غير مربوطة." }, 500);
+  if (!env?.CLOD_API_KEY || !env?.CLOD_VIDEO_MODEL) {
+    return jsonResponse({
+      success: false,
+      code: "VIDEO_PROVIDER_NOT_CONFIGURED",
+      error: "خدمة الفيديو لم تُفعّل بعد. يلزم إعداد مفتاح CLōD واختيار نموذج مجاني مؤكد."
+    }, 503);
+  }
+
+  let reservedUid = null;
+  let usageDate = new Date().toISOString().slice(0, 10);
+  try {
+    const body = await readJson(request);
+    const token = String(body.token || "").trim();
+    const prompt = String(body.prompt || "").trim();
+    if (!token) return jsonResponse({ success: false, error: "سجّل الدخول أولاً." }, 401);
+    const auth = await verifyFirebaseToken(token);
+    if (!auth?.uid) return jsonResponse({ success: false, error: "انتهت جلسة الدخول. سجّل الدخول مجددًا." }, 401);
+    if (!prompt) return jsonResponse({ success: false, error: "اكتب وصف الفيديو أولاً." }, 400);
+    if (prompt.length > 1200) return jsonResponse({ success: false, error: "وصف الفيديو طويل جدًا؛ الحد 1200 حرف." }, 400);
+
+    let isPlus = false;
+    try {
+      const subResponse = await fetch(GAS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "subscriptionInfo", token }),
+        redirect: "follow"
+      });
+      if (subResponse.ok) {
+        const subData = await subResponse.json();
+        isPlus = subData?.isPlus === true;
+      }
+    } catch (_) {
+      // If subscription verification is unavailable, fail closed to the free allowance.
+    }
+
+    await env.IMAGE_USAGE_DB.prepare(
+      "CREATE TABLE IF NOT EXISTS video_usage (uid TEXT NOT NULL, usage_date TEXT NOT NULL, count INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(uid, usage_date))"
+    ).run();
+
+    const dailyLimit = isPlus ? 3 : 1;
+    const reservation = await env.IMAGE_USAGE_DB.prepare(
+      "INSERT INTO video_usage (uid, usage_date, count, updated_at) VALUES (?, ?, 1, CURRENT_TIMESTAMP) ON CONFLICT(uid, usage_date) DO UPDATE SET count = count + 1, updated_at = CURRENT_TIMESTAMP WHERE count < ? RETURNING count"
+    ).bind(auth.uid, usageDate, dailyLimit).first();
+
+    if (!reservation) {
+      const current = await env.IMAGE_USAGE_DB.prepare(
+        "SELECT count FROM video_usage WHERE uid = ? AND usage_date = ?"
+      ).bind(auth.uid, usageDate).first();
+      return jsonResponse({
+        success: false,
+        code: isPlus ? "PLUS_DAILY_LIMIT_REACHED" : "VIDEO_PLUS_REQUIRED",
+        error: isPlus
+          ? "وصلت إلى الحد المجاني المتاح للفيديوهات اليوم. حاول غدًا."
+          : "استخدمت فيديو اليوم المجاني. اشترك في Professor Plus لإنشاء المزيد اليوم.",
+        used: Number(current?.count || dailyLimit),
+        dailyLimit,
+        isPlus
+      }, 403);
+    }
+    reservedUid = auth.uid;
+
+    const createResponse = await fetch("https://api.clod.io/v1/videos", {
+      method: "POST",
+      headers: {
+        "Authorization": "Bearer " + env.CLOD_API_KEY,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: env.CLOD_VIDEO_MODEL,
+        prompt,
+        duration: 5,
+        resolution: "480p"
+      })
+    });
+    const createText = await createResponse.text();
+    let job;
+    try { job = JSON.parse(createText); } catch (_) { throw new Error("CLōD أعاد استجابة غير مفهومة عند بدء الفيديو."); }
+    if (!createResponse.ok || !job?.id) {
+      const detail = String(job?.error?.message || job?.message || createText).slice(0, 300);
+      throw new Error("تعذر بدء إنشاء الفيديو في CLōD: " + detail);
+    }
+
+    let status = String(job.status || "queued");
+    for (let attempt = 0; attempt < 30 && (status === "queued" || status === "in_progress" || status === "processing"); attempt++) {
+      await new Promise(resolve => setTimeout(resolve, 4000));
+      const pollResponse = await fetch("https://api.clod.io/v1/videos/" + encodeURIComponent(job.id), {
+        headers: { "Authorization": "Bearer " + env.CLOD_API_KEY }
+      });
+      const pollText = await pollResponse.text();
+      let polled;
+      try { polled = JSON.parse(pollText); } catch (_) { throw new Error("تعذر قراءة حالة الفيديو من CLōD."); }
+      if (!pollResponse.ok) throw new Error("تعذر متابعة إنشاء الفيديو في CLōD.");
+      job = polled;
+      status = String(job.status || "");
+      if (status === "failed" || status === "error" || job.error) {
+        throw new Error(String(job.error?.message || job.message || "فشل إنشاء الفيديو."));
+      }
+    }
+
+    if (status !== "completed" && status !== "succeeded" && status !== "success") {
+      throw new Error("استغرق إنشاء الفيديو وقتًا أطول من المتوقع. حاول مرة أخرى لاحقًا.");
+    }
+
+    const videoResponse = await fetch("https://api.clod.io/v1/videos/" + encodeURIComponent(job.id) + "/content", {
+      headers: { "Authorization": "Bearer " + env.CLOD_API_KEY }
+    });
+    if (!videoResponse.ok) throw new Error("اكتمل التوليد لكن تعذر استلام ملف الفيديو.");
+    reservedUid = null;
+    return new Response(videoResponse.body, {
+      status: 200,
+      headers: {
+        ...SECURITY_HEADERS,
+        "Content-Type": videoResponse.headers.get("content-type") || "video/mp4",
+        "Cache-Control": "no-store",
+        "X-Video-Remaining": String(Math.max(0, dailyLimit - Number(reservation.count || 0))),
+        "X-Video-Plan": isPlus ? "plus" : "free"
+      }
+    });
+  } catch (error) {
+    if (reservedUid) {
+      try {
+        await env.IMAGE_USAGE_DB.prepare(
+          "UPDATE video_usage SET count = CASE WHEN count > 0 THEN count - 1 ELSE 0 END, updated_at = CURRENT_TIMESTAMP WHERE uid = ? AND usage_date = ?"
+        ).bind(reservedUid, usageDate).run();
+      } catch (_) {}
+    }
+    const message = String(error?.message || error);
+    console.error("CLōD video generation error:", message);
+    return jsonResponse({ success: false, error: message.slice(0, 450) }, 502);
+  }
+}
+
 /* =============================
    MAIN WORKER
 ================================ */
@@ -543,6 +686,7 @@ export default {
 
     // Main AI API
     if (path === "/api/generate-image") return handleImageGeneration(request, env);
+    if (path === "/api/generate-video") return handleVideoGeneration(request, env);
 
     if (path === "/api" || path.startsWith("/api/")) {
       return handleApi(request);
