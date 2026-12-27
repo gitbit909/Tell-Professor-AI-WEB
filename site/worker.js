@@ -472,7 +472,7 @@ async function handleVideoGeneration(request, env) {
         model: env.CLOD_VIDEO_MODEL,
         prompt,
         duration: 5,
-        resolution: "480p"
+        resolution: "704p"
       })
     });
     const createText = await createResponse.text();
