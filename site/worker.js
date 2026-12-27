@@ -543,7 +543,17 @@ async function handleVideoGeneration(request, env) {
     }
     const message = String(error?.message || error);
     console.error("Agnes AI video generation error:", message);
-    return jsonResponse({ success: false, error: message.slice(0, 450) }, 502);
+    if (/video queue is full|queue is full/i.test(message)) {
+      return jsonResponse({
+        success: false,
+        code: "VIDEO_QUEUE_BUSY",
+        error: "خدمة إنشاء الفيديو عليها ضغط كبير حاليًا، لذلك لم نتمكن من بدء الفيديو. انتظر بضع دقائق ثم حاول مرة أخرى. لم يتم إنشاء الفيديو في هذه المحاولة."
+      }, 503);
+    }
+    return jsonResponse({
+      success: false,
+      error: "تعذر إنشاء الفيديو حاليًا. حاول مرة أخرى بعد قليل."
+    }, 502);
   }
 }
 
