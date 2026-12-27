@@ -311,7 +311,6 @@ button{cursor:pointer}
   <button class="tool" data-mode="Code">⌘ البرمجة</button>
   <button class="tool" data-mode="Vision">▧ تحليل الصور</button>
   <button class="tool" data-mode="ImageGen">🎨 إنشاء الصور</button>
-  <button class="tool" data-mode="VideoGen">🎬 إنشاء الفيديوهات</button>
 <button class="tool" id="openVoiceTP" type="button">
   🎧 تحدث مع TP مباشرة
 </button>
@@ -406,13 +405,7 @@ button{cursor:pointer}
     <div id="generatedImageResult" style="margin-top:16px"></div>
   </div>
 
-  <div id="videoGenBox" class="imagebox hidden">
-    <b>🎬 إنشاء فيديو من وصف نصي</b>
-    <p class="muted">فيديو واحد يوميًا للحساب المجاني، وحتى 3 فيديوهات يوميًا لمشتركي Professor Plus. إتاحة الفيديو المجانية تعتمد على العرض وحدود Agnes AI وقد تتغير.</p>
-    <textarea id="videoGenPrompt" class="field" rows="4" maxlength="1200" placeholder="اكتب وصف الفيديو بالتفصيل: المشهد، الحركة، الإضاءة، والأسلوب..."></textarea>
-    <button id="generateVideo" class="btn primary" type="button">إنشاء الفيديو</button>
-    <div id="generatedVideoResult" style="margin-top:16px"></div>
-  </div>
+
 
   <div id="chatBox" class="composer">
     <textarea id="prompt" placeholder="اكتب سؤالك هنا..." rows="3"></textarea>
@@ -474,7 +467,6 @@ let conversationSaveTimer=null;
 
 const API_URL='/api';
 const IMAGE_GENERATION_URL='/api/generate-image';
-const VIDEO_GENERATION_URL='/api/generate-video';
 
 // Identify the official developer only when the authenticated Firebase account matches.
 const TP_OFFICIAL_DEVELOPER_EMAIL='almoatasemballhalmslmy@gmail.com';
@@ -1056,69 +1048,6 @@ async function sendChat(){
   }
 }
 
-
-$('generateVideo').onclick=async()=>{
- const prompt=$('videoGenPrompt').value.trim();
- if(!prompt)return note('اكتب وصف الفيديو أولاً.');
- if(busy)return;
- if(!user)return note('سجّل الدخول أولاً.');
- busy=true;
- const button=$('generateVideo'),result=$('generatedVideoResult');
- button.disabled=true;
- button.textContent='جارٍ إنشاء الفيديو...';
- result.textContent='جارٍ تجهيز الفيديو. قد تستغرق العملية بعض الوقت...';
- try{
-  const token=await user.getIdToken(true);
-  const response=await fetch(VIDEO_GENERATION_URL,{
-   method:'POST',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({token,prompt})
-  });
-  if(!response.ok){
-   let errorData={};
-   try{errorData=await response.json();}catch(_){}
-   if(errorData.code==='VIDEO_PLUS_REQUIRED'){
-    result.textContent=errorData.error||'انتهى الفيديو المجاني اليوم.';
-    $('subModal').classList.remove('hidden');
-    return;
-   }
-   if(errorData.code==='VIDEO_PROVIDER_NOT_CONFIGURED'){
-    throw new Error('ميزة الفيديو لم تُفعّل بعد؛ تأكد من إعداد مفتاح Agnes AI في Cloudflare Secrets.');
-   }
-   throw new Error(errorData.error||'تعذر إنشاء الفيديو.');
-  }
-  const videoBlob=await response.blob();
-  if(!videoBlob.size)throw new Error('استلمنا ملف فيديو فارغًا. حاول مرة أخرى.');
-  const videoUrl=URL.createObjectURL(videoBlob);
-  result.innerHTML='';
-  const video=document.createElement('video');
-  video.controls=true;
-  video.playsInline=true;
-  video.preload='metadata';
-  video.style.cssText='width:100%;max-width:760px;border-radius:14px;display:block;margin:12px auto';
-  video.src=videoUrl;
-  const download=document.createElement('a');
-  download.href=videoUrl;
-  download.download='TP-Professor-AI-Video.mp4';
-  download.className='btn primary';
-  download.textContent='⬇️ حفظ الفيديو';
-  download.style.display='inline-block';
-  result.append(video,download);
-  const remaining=response.headers.get('X-Video-Remaining');
-  if(remaining!==null){
-   const info=document.createElement('p');
-   info.className='muted';
-   info.textContent='الفيديو جاهز. المتبقي اليوم: '+remaining;
-   result.append(info);
-  }
- }catch(error){
-  result.textContent=error.message||'حدث خطأ أثناء إنشاء الفيديو.';
- }finally{
-  busy=false;
-  button.disabled=false;
-  button.textContent='إنشاء الفيديو';
- }
-};
 
 $('generateImage').onclick=async()=>{
  const prompt=$('imageGenPrompt').value.trim();if(!prompt)return note('اكتب وصف الصورة أولاً.');if(busy)return;
@@ -1769,16 +1698,10 @@ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=async()=>{
 
   const vision=currentMode==='Vision';
   const imageGen=currentMode==='ImageGen';
-  const videoGen=currentMode==='VideoGen';
   $('voiceTPBox').classList.add('hidden');
-  $('messages').classList.toggle('hidden',imageGen||videoGen);
   $('visionBox').classList.toggle('hidden',!vision);
   $('imageGenBox').classList.toggle('hidden',!imageGen);
-  $('videoGenBox').classList.toggle('hidden',!videoGen);
-  $('chatBox').classList.toggle('hidden',vision||imageGen||videoGen);
-  $('welcome').classList.toggle('hidden',vision||imageGen||videoGen);
   if(imageGen) $('generatedImageResult').innerHTML='';
-  if(videoGen) $('generatedVideoResult').innerHTML='';
   $('prompt').placeholder='اكتب سؤالك في '+b.textContent.trim();
   await loadConversations(false);
 });
